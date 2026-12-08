@@ -3,6 +3,7 @@
 import { Inbox } from "lucide-react";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { VoucherTermsNotice } from "@/src/legal/VoucherTermsNotice";
 import { assetUrl } from "@/src/market/format";
 import { RequireAuth } from "@/src/session/RequireAuth";
 import { useSession } from "@/src/session/useSession";
@@ -61,6 +62,7 @@ function BuyerRequests() {
           act={(member) => offerVouch(member.userId)}
           invalidate={[["given-vouches"]]}
         />
+        <VoucherTermsNotice action="giving a vouch" />
       </section>
     </>
   );
@@ -120,6 +122,7 @@ function Incoming() {
           })}
         </ul>
       )}
+      {pending.length > 0 && <VoucherTermsNotice />}
     </section>
   );
 }

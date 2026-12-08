@@ -385,7 +385,7 @@ function PostForm() {
           </dl>
           <p className="text-xs text-muted">
             The title, category and description cannot be changed after publishing.{" "}
-            <Link href="/terms" className="underline underline-offset-2">
+            <Link href="/terms/listers" target="_blank" className="underline underline-offset-2">
               Community rules
             </Link>{" "}
             apply to every listing.

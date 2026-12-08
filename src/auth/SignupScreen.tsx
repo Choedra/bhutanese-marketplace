@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { GUIDELINES } from "@/src/features/auth/constants/onboarding";
+import { termsHref } from "@/src/legal/terms";
 import { useLogin } from "@/src/features/auth/hooks/useLogin";
 import { useSignup } from "@/src/features/auth/hooks/useSignUp";
 import { accountDetailsSchema } from "@/src/features/auth/schemas/accountDetailsSchema";
@@ -228,11 +229,11 @@ function DetailsStep({
       </Button>
       <p className="text-center text-xs text-muted">
         By continuing you agree to our{" "}
-        <Link href="/terms" className="underline underline-offset-2">
+        <Link href={termsHref(role === "LISTER" ? "listers" : "users")} target="_blank" className="underline underline-offset-2">
           Terms
         </Link>{" "}
         and{" "}
-        <Link href="/privacy" className="underline underline-offset-2">
+        <Link href="/privacy" target="_blank" className="underline underline-offset-2">
           Privacy Policy
         </Link>
         .
