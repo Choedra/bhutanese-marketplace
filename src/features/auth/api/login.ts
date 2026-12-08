@@ -21,6 +21,7 @@ export async function login(data: LoginRequest): Promise<LoginResponse> {
       error?.message || "Unable to sign in.",
       error?.code || "LOGIN_FAILED",
       error?.status || res.status,
+      error?.details && typeof error.details === "object" ? error.details : undefined,
     );
   }
 

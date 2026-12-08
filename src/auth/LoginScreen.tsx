@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
+import { resendOtp } from "@/src/features/auth/api/resendOtp";
 import { useLogin } from "@/src/features/auth/hooks/useLogin";
 import { useAuthStore } from "@/src/features/auth/store/authStore";
 import { useVouchRecoveryStore } from "@/src/features/auth/store/vouchRecoveryStore";
 import { safeNext, useSession } from "@/src/session/useSession";
 import { Alert, Button, Field, PasswordField } from "@/src/ui";
+import { VerifyStep } from "./VerifyStep";
 
 export function LoginScreen() {
   const router = useRouter();
@@ -23,6 +25,9 @@ export function LoginScreen() {
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [serverError, setServerError] = useState("");
+  // Set when the password was right but the email was never verified.
+  const [unverified, setUnverified] = useState<{ userId: string; email: string } | null>(null);
+  const [sendingCode, setSendingCode] = useState(false);
 
   // Already signed in: nothing to do here.
   useEffect(() => {
@@ -40,6 +45,10 @@ export function LoginScreen() {
     if (Object.keys(nextErrors).length) return;
 
     useVouchRecoveryStore.getState().dismissCompletionNotice();
+    signIn();
+  }
+
+  function signIn() {
     login.mutate(
       { identifier: email.trim().toLowerCase(), password },
       {
@@ -60,8 +69,59 @@ export function LoginScreen() {
           useAuthStore.getState().setSession(response.tokens);
           router.replace(next);
         },
-        onError: (error) => setServerError(error.message || "Unable to sign in. Please try again."),
+        onError: (error) => {
+          const userId = error.details?.userId;
+          if (error.code === "EMAIL_NOT_VERIFIED" && (typeof userId === "string" || typeof userId === "number")) {
+            const account = {
+              userId: String(userId),
+              email: typeof error.details?.email === "string" ? error.details.email : email.trim().toLowerCase(),
+            };
+            startVerification(account);
+            return;
+          }
+          setServerError(error.message || "Unable to sign in. Please try again.");
+        },
       },
+    );
+  }
+
+  // Send a fresh code, then show the code step. If sending fails (for example,
+  // a code was sent moments ago), show the step anyway: the earlier code still works
+  // and "Send a new code" is there after the countdown.
+  async function startVerification(account: { userId: string; email: string }) {
+    setSendingCode(true);
+    try {
+      await resendOtp({ userId: account.userId, channel: "EMAIL" });
+    } catch {
+      // Ignored on purpose, see above.
+    } finally {
+      setSendingCode(false);
+      setUnverified(account);
+    }
+  }
+
+  if (unverified) {
+    return (
+      <div className="space-y-6">
+        <Alert tone="info">Your email address is not verified yet. Enter the code we emailed you to finish signing in.</Alert>
+        <VerifyStep
+          userId={unverified.userId}
+          email={unverified.email}
+          onVerified={() => {
+            setUnverified(null);
+            signIn();
+          }}
+        />
+        <p className="text-center text-sm text-muted">
+          <button
+            type="button"
+            onClick={() => setUnverified(null)}
+            className="inline-flex min-h-11 items-center font-semibold text-ink underline underline-offset-4"
+          >
+            Back to sign in
+          </button>
+        </p>
+      </div>
     );
   }
 
@@ -97,8 +157,8 @@ export function LoginScreen() {
           }
         />
         {serverError && <Alert tone="error">{serverError}</Alert>}
-        <Button type="submit" size="lg" block disabled={login.isPending}>
-          {login.isPending ? "Signing in" : "Sign in"}
+        <Button type="submit" size="lg" block disabled={login.isPending || sendingCode}>
+          {sendingCode ? "Sending code" : login.isPending ? "Signing in" : "Sign in"}
         </Button>
       </form>
 
