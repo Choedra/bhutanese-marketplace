@@ -114,6 +114,9 @@ function PostGate() {
           {r.reference && <p className="text-muted">Reference: {r.reference}</p>}
           {r.sourceListingTitle && <p className="text-muted">Reported listing: {r.sourceListingTitle}</p>}
           {r.appealAllowed && <p className="font-medium">You can appeal this restriction.</p>}
+          <ButtonLink href="/me/account" variant="secondary" className="mt-1">
+            View account status
+          </ButtonLink>
         </div>
       </div>
     );

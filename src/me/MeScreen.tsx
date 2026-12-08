@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, History, LogOut, ShieldCheck, Store, UserRound } from "lucide-react";
+import { ChevronRight, History, LogOut, MessageSquare, ShieldAlert, ShieldCheck, Store, UserRound } from "lucide-react";
 import Link from "next/link";
 import { RequireAuth } from "@/src/session/RequireAuth";
 import { useSession } from "@/src/session/useSession";
@@ -26,6 +26,10 @@ function MeHub() {
       : []),
     { href: "/me/vouches", icon: ShieldCheck, title: "Vouches", body: user.accessType === "LISTER" ? "People who vouch for you" : "Sellers you have vouched for" },
     { href: "/me/history", icon: History, title: "Service history", body: user.accessType === "LISTER" ? "Services done, ask for reviews" : "Services done for you, write reviews" },
+    ...(user.accessType === "LISTER"
+      ? [{ href: "/me/account", icon: ShieldAlert, title: "Account status", body: "Restrictions and appeals" }]
+      : []),
+    { href: "/me/feedback", icon: MessageSquare, title: "Send feedback", body: "Report a problem or share an idea" },
     { href: "/me/profile", icon: UserRound, title: "Profile and privacy", body: "Photo, bio and what others can see" },
   ];
 
