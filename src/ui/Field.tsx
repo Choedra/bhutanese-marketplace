@@ -103,7 +103,7 @@ export function Alert({ tone = "info", children }: { tone?: "info" | "error" | "
   const tones = {
     info: "bg-wash text-ink",
     error: "bg-danger-tint text-danger",
-    success: "bg-trust-tint text-trust",
+    success: "bg-trust-tint text-trust-ink",
   };
   return (
     <p role={tone === "error" ? "alert" : "status"} className={cn("rounded-xl px-4 py-3 text-sm", tones[tone])}>

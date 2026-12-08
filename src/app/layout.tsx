@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
+import { RegisterServiceWorker } from "../ui/RegisterServiceWorker";
 import { QueryProvider } from "../providers/query-provider";
 import "./globals.css";
 
@@ -10,6 +11,9 @@ const geist = Geist({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3001"),
+  applicationName: "Bhutanese Marketplace",
+  appleWebApp: { capable: true, title: "Marketplace", statusBarStyle: "default" },
   title: {
     default: "Bhutanese Marketplace: trusted help in the community",
     template: "%s | Bhutanese Marketplace",
@@ -27,6 +31,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: "#fafafa",
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -34,6 +39,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" className={`${geist.variable} h-full antialiased`}>
       <body className="min-h-full font-sans">
         <QueryProvider>{children}</QueryProvider>
+        <RegisterServiceWorker />
       </body>
     </html>
   );

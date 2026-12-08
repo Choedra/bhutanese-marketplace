@@ -8,7 +8,7 @@ export function TrustBadge({ count, className }: { count: number; className?: st
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-md bg-trust-tint px-2 py-0.5 text-xs font-semibold text-trust",
+        "inline-flex items-center gap-1 rounded-md bg-trust-tint px-2 py-0.5 text-xs font-semibold text-trust-ink",
         className,
       )}
     >
@@ -21,7 +21,7 @@ export function TrustBadge({ count, className }: { count: number; className?: st
 export function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "accent" | "danger" }) {
   const tones = {
     neutral: "bg-wash text-ink",
-    accent: "bg-trust-tint text-trust",
+    accent: "bg-trust-tint text-trust-ink",
     danger: "bg-danger-tint text-danger",
   };
   return <span className={cn("inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold", tones[tone])}>{children}</span>;

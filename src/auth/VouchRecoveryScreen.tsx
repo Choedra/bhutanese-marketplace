@@ -161,7 +161,7 @@ export function VouchRecoveryScreen() {
                       <Avatar name={name} src={assetUrl(buyer.profileImageUrl)} />
                       <span className="min-w-0 flex-1 truncate text-sm font-medium">{name}</span>
                       {buyer.alreadyVouched ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-trust">
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-trust-ink">
                           <Check className="h-3.5 w-3.5" aria-hidden="true" /> Vouched
                         </span>
                       ) : buyer.withdrawnBefore ? (

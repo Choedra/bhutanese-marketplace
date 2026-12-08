@@ -71,7 +71,7 @@ export function VouchStep({ userId, onDone }: { userId: string; onDone: () => vo
           <span className="text-base font-normal text-muted"> of {count.requiredVouches || "?"} needed</span>
         </p>
         {count.requirementMet ? (
-          <p className="mt-1 flex items-center gap-1.5 text-sm font-medium text-trust">
+          <p className="mt-1 flex items-center gap-1.5 text-sm font-medium text-trust-ink">
             <Check className="h-4 w-4" aria-hidden="true" /> Requirement met
           </p>
         ) : (

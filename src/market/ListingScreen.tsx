@@ -66,7 +66,7 @@ function ListingView({ listing }: { listing: ListingDetails }) {
             <h1 className="text-balance text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">
               {listing.listingTitle}
             </h1>
-            <p className={`text-2xl font-semibold ${listing.pricingType === "FREE" ? "text-trust" : ""}`}>
+            <p className={`text-2xl font-semibold ${listing.pricingType === "FREE" ? "text-trust-ink" : ""}`}>
               {formatPrice(listing)}
             </p>
             <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">

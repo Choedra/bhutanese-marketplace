@@ -22,6 +22,7 @@ export function ListingCard({ listing }: { listing: ListingSearchResult }) {
             src={assetUrl(image.imageUrl)}
             alt=""
             loading="lazy"
+            decoding="async"
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
           />
         ) : (
@@ -34,7 +35,7 @@ export function ListingCard({ listing }: { listing: ListingSearchResult }) {
         </span>
       </div>
       <div className="space-y-1 p-3">
-        <p className={free ? "text-base font-semibold text-trust" : "text-base font-semibold"}>
+        <p className={free ? "text-base font-semibold text-trust-ink" : "text-base font-semibold"}>
           {formatPrice(listing)}
         </p>
         <h3 className="line-clamp-1 text-sm font-medium">{listing.listingTitle}</h3>

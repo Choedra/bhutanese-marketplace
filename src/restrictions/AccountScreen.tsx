@@ -31,7 +31,7 @@ function Account() {
       <div className="mx-auto max-w-xl space-y-4">
         <h1 className="text-2xl font-semibold tracking-tight">Account status</h1>
         <div className="flex items-center gap-3 rounded-[var(--radius-card)] border border-line bg-white p-5">
-          <ShieldCheck className="h-6 w-6 shrink-0 text-trust" aria-hidden="true" />
+          <ShieldCheck className="h-6 w-6 shrink-0 text-trust-ink" aria-hidden="true" />
           <p className="text-sm">Your account is in good standing. There are no restrictions.</p>
         </div>
       </div>
