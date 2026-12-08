@@ -9,6 +9,10 @@ const backendOrigin = process.env.BACKEND_ORIGIN;
 const publicBackend = process.env.NEXT_PUBLIC_BACKEND_URL;
 
 const nextConfig: NextConfig = {
+  // Development only: let phones on the same Wi-Fi open the dev server by its network address
+  // (e.g. http://192.168.1.20:3001). Next.js blocks its dev scripts for any other address, so the
+  // page would show but never load data. Home and office networks use these private ranges.
+  allowedDevOrigins: ["192.168.*.*", "10.*.*.*"],
   // Listing photos are resized by Next.js (next/image), so cards download small copies.
   // Only the listing photo endpoint may be resized, and without query strings.
   images: {
