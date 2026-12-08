@@ -45,3 +45,39 @@ export async function submitReview(listingId: string, data: { rating: number; co
   if (!response.ok) throw new Error(await readApiError(response, "Could not submit your review."));
   return response.json();
 }
+
+export interface Buyer {
+  userId: string;
+  firstName: string;
+  lastName: string;
+  alreadyReviewed: boolean;
+  requestPending: boolean;
+}
+
+export async function searchBuyers(listingId: string, query: string, signal?: AbortSignal): Promise<Buyer[]> {
+  const params = new URLSearchParams({ query, page: "1", size: "10" });
+  const response = await apiFetch(`/api/v1/listings/${listingId}/review-requests/buyers/search?${params}`, { signal, cache: "no-store" });
+  if (!response.ok) throw new Error(await readApiError(response, "Search failed."));
+  const data: { buyers?: Buyer[] } = await response.json();
+  return data.buyers ?? [];
+}
+
+/** Records the service in both accounts' history, then emails the buyer a review invitation. */
+export async function markDone(listingId: string, buyerUserId: string): Promise<string> {
+  const mark = await apiFetch(`/api/v1/listings/${listingId}/availments`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ buyerUserId }),
+  });
+  if (!mark.ok) throw new Error(await readApiError(mark, "Could not mark the service as done."));
+  const record: { alreadyReviewed?: boolean } = await mark.json();
+  if (record.alreadyReviewed) return "Marked as done. This buyer has already reviewed it.";
+  try {
+    await sendReviewRequest(listingId, buyerUserId);
+  } catch (error) {
+    throw new Error(
+      `Saved in both histories, but the review invitation was not sent. ${error instanceof Error ? error.message : ""}`.trim(),
+    );
+  }
+  return "Marked as done, and the buyer was invited to leave a review.";
+}

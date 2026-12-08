@@ -1,6 +1,6 @@
 "use client";
 
-import { History, Star } from "lucide-react";
+import { History, Plus, Star } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -8,6 +8,7 @@ import { RequireAuth } from "@/src/session/RequireAuth";
 import { useSession } from "@/src/session/useSession";
 import { Alert, Badge, Button, ButtonLink, EmptyState, Sheet } from "@/src/ui";
 import { ListSkeleton, Pager, date } from "@/src/vouches/VouchesScreen";
+import { MarkDoneSheet } from "./MarkDoneSheet";
 import { getHistory, sendReviewRequest, submitReview, type Availment } from "./api";
 
 export function HistoryScreen() {
@@ -24,6 +25,7 @@ function History_() {
   const [page, setPage] = useState(1);
   const [reviewing, setReviewing] = useState<Availment | null>(null);
   const [notice, setNotice] = useState("");
+  const [marking, setMarking] = useState(false);
   const buyer = user?.accessType === "BUYER";
 
   const history = useQuery({ queryKey: ["service-history", page], queryFn: () => getHistory(page), retry: false });
@@ -36,11 +38,18 @@ function History_() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Service history</h1>
-        <p className="mt-1 text-sm text-muted">
-          {buyer ? "Services sellers have marked as done for you." : "Services you have marked as done for buyers."}
-        </p>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Service history</h1>
+          <p className="mt-1 text-sm text-muted">
+            {buyer ? "Services sellers have marked as done for you." : "Services you have marked as done for buyers."}
+          </p>
+        </div>
+        {!buyer && (
+          <Button onClick={() => setMarking(true)} className="shrink-0">
+            <Plus className="h-4 w-4" aria-hidden="true" /> Mark done
+          </Button>
+        )}
       </div>
 
       {notice && <Alert tone="success">{notice}</Alert>}
@@ -54,7 +63,7 @@ function History_() {
         <EmptyState
           icon={<History className="h-6 w-6" aria-hidden="true" />}
           title="Nothing here yet"
-          body="After a seller marks a service as done, it appears here and you can leave a review."
+          body={buyer ? "After a seller marks a service as done, it appears here and you can leave a review." : "When you finish a service, tap Mark done so the buyer can review it."}
           action={buyer ? <ButtonLink href="/search">Browse listings</ButtonLink> : undefined}
         />
       ) : (
@@ -99,6 +108,17 @@ function History_() {
           </ul>
           <Pager page={page} onPage={setPage} hasNext={Boolean(history.data?.hasNext)} />
         </>
+      )}
+
+      {!buyer && (
+        <MarkDoneSheet
+          open={marking}
+          onClose={() => setMarking(false)}
+          onDone={(message) => {
+            setMarking(false);
+            setNotice(message);
+          }}
+        />
       )}
 
       <ReviewSheet
