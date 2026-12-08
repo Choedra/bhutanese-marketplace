@@ -1,6 +1,6 @@
 import type { AuthSession } from "../types/login";
 
-const API_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
+const API_URL = process.env.NEXT_PUBLIC_BACKEND_URL ?? "";
 export async function refreshToken(
   refreshToken: string,
 ): Promise<AuthSession> {

@@ -6,7 +6,7 @@ export async function inviteUserByEmail(
   data: InviteUserRequest,
 ): Promise<InviteUserResponse> {
   const res = await fetch(
-    `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/v1/vouch-requests/users/${userId}/invitations`,
+    `${process.env.NEXT_PUBLIC_BACKEND_URL ?? ""}/api/v1/vouch-requests/users/${userId}/invitations`,
     {
       method: "POST",
       headers: {

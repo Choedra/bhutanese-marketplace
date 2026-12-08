@@ -3,7 +3,7 @@ import { LoginRequest, LoginResponse } from "../types/login";
 
 export async function login(data: LoginRequest): Promise<LoginResponse> {
   const res = await fetch(
-    `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/v1/auth/login`,
+    `${process.env.NEXT_PUBLIC_BACKEND_URL ?? ""}/api/v1/auth/login`,
     {
       method: "POST",
       headers: {

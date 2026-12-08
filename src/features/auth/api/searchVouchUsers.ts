@@ -10,7 +10,7 @@ export async function searchVouchUsers(
   });
 
   const res = await fetch(
-    `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/v1/vouch-requests/users/${userId}/search?${params.toString()}`,
+    `${process.env.NEXT_PUBLIC_BACKEND_URL ?? ""}/api/v1/vouch-requests/users/${userId}/search?${params.toString()}`,
     {
       method: "GET",
       cache: "no-store",

@@ -22,7 +22,7 @@ async function recoveryFetch<T>(path: string, options: RequestInit = {}): Promis
     clear();
     throw new Error("Your recovery session has expired. Sign in again to continue.");
   }
-  const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/v1/vouch-recovery${path}`, {
+  const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL ?? ""}/api/v1/vouch-recovery${path}`, {
     ...options,
     cache: "no-store",
     credentials: "omit",

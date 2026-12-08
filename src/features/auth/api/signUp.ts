@@ -3,7 +3,7 @@ import { SignupRequest, SignupResponse } from "../types/signup";
 
 export async function signup(data: SignupRequest): Promise<SignupResponse> {
   const res = await fetch(
-    `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/v1/auth/signup`,
+    `${process.env.NEXT_PUBLIC_BACKEND_URL ?? ""}/api/v1/auth/signup`,
     {
       method: "POST",
       headers: {

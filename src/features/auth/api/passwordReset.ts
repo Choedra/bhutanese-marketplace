@@ -1,6 +1,6 @@
 interface MessageResponse { message: string }
 async function request(path: string, body: unknown): Promise<MessageResponse> {
-  const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/v1/auth/${path}`, {
+  const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL ?? ""}/api/v1/auth/${path}`, {
     method: "POST", credentials: "omit", cache: "no-store",
     headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
   });

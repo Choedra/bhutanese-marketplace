@@ -1,7 +1,7 @@
 import { refreshToken } from "@/src/features/auth/api/refreshToken";
 import { useAuthStore } from "@/src/features/auth/store/authStore";
 
-export const API_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
+export const API_URL = process.env.NEXT_PUBLIC_BACKEND_URL ?? "";
 
 /**
  * Fetch for public endpoints (no auth header, no token refresh).

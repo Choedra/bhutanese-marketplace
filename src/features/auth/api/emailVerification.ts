@@ -5,7 +5,7 @@ export async function verifyOtp(
   data: VerifyOtpRequest,
 ): Promise<VerifyOtpResponse> {
   const res = await fetch(
-    `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/v1/auth/verify-otp`,
+    `${process.env.NEXT_PUBLIC_BACKEND_URL ?? ""}/api/v1/auth/verify-otp`,
     {
       method: "POST",
       headers: {

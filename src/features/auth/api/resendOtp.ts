@@ -7,7 +7,7 @@ export async function resendOtp(
   payload: ResendOtpPayload,
 ): Promise<ResendOtpResponse> {
   const res = await fetch(
-    `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/v1/auth/resend-otp`,
+    `${process.env.NEXT_PUBLIC_BACKEND_URL ?? ""}/api/v1/auth/resend-otp`,
     {
       method: "POST",
       headers: {

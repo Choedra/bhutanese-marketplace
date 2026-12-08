@@ -5,7 +5,7 @@ export async function getVouchCount(
   userId: string,
 ): Promise<VouchCountResponse> {
   const res = await fetch(
-    `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/v1/vouch-requests/users/${userId}/vouch-count`,
+    `${process.env.NEXT_PUBLIC_BACKEND_URL ?? ""}/api/v1/vouch-requests/users/${userId}/vouch-count`,
     {
       method: "GET",
       credentials: "include",
