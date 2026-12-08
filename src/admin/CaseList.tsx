@@ -38,7 +38,7 @@ const KINDS: Record<CaseKind, KindConfig> = {
     maxReason: 500,
     approve: "Allow withdrawal",
     reject: "Keep vouch",
-    title: (r) => `${r.person ?? "A buyer"} wants to withdraw their vouch for ${r.lister ?? "a seller"}`,
+    title: (r) => `${r.person ?? "A buyer"} wants to withdraw their vouch for ${r.lister ?? "a lister"}`,
   },
   "scam-reports": {
     statuses: ["PENDING", "APPROVED", "REJECTED"],
@@ -46,7 +46,7 @@ const KINDS: Record<CaseKind, KindConfig> = {
     maxReason: 1000,
     approve: "Uphold report",
     reject: "Dismiss",
-    title: (r) => `Report on ${r.lister ?? "a seller"}${r.listingTitle ? `: ${r.listingTitle}` : ""}`,
+    title: (r) => `Report on ${r.lister ?? "a lister"}${r.listingTitle ? `: ${r.listingTitle}` : ""}`,
   },
   "scam-appeals": {
     statuses: ["PENDING", "APPROVED", "REJECTED"],
@@ -54,7 +54,7 @@ const KINDS: Record<CaseKind, KindConfig> = {
     maxReason: 1000,
     approve: "Lift restriction",
     reject: "Keep restriction",
-    title: (r) => `Restriction appeal from ${r.person ?? r.lister ?? "a seller"}`,
+    title: (r) => `Restriction appeal from ${r.person ?? r.lister ?? "a lister"}`,
   },
   "vouch-appeals": {
     statuses: ["AWAITING_SUBMISSION", "PENDING", "APPROVED", "REJECTED"],
@@ -300,7 +300,7 @@ function CaseDetail({ row, config, onSaved }: { row: CaseRow; config: KindConfig
             {row.email ? `, ${row.email}` : ""}
           </Detail>
         )}
-        {row.lister && <Detail label="Seller">{row.lister}</Detail>}
+        {row.lister && <Detail label="Lister">{row.lister}</Detail>}
         <Detail label={isFeedback ? "Message" : "Their reason"}>{row.reason || "Nothing submitted yet."}</Detail>
         {row.details && <Detail label="Details">{row.details}</Detail>}
         {row.decisionReason && (
@@ -331,7 +331,7 @@ function CaseDetail({ row, config, onSaved }: { row: CaseRow; config: KindConfig
           </Reveal>
         )}
         {(row.kind === "withdrawals" || row.kind === "vouch-appeals") && row.listerId && (
-          <Reveal label="Seller's withdrawal record">
+          <Reveal label="Lister's withdrawal record">
             <ListerRecord id={row.listerId} />
           </Reveal>
         )}

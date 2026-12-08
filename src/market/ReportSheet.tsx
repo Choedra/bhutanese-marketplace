@@ -13,16 +13,16 @@ const REASONS = [
   { value: "OTHER", label: "Other suspicious activity" },
 ];
 
-/** Report the seller behind a listing. An admin reviews every report; the seller is not told who sent it. */
+/** Report the lister behind a listing. An admin reviews every report; the lister is not told who sent it. */
 export function ReportSheet({
   listingId,
-  sellerName,
+  listerName,
   open,
   onClose,
   onDone,
 }: {
   listingId: string;
-  sellerName: string;
+  listerName: string;
   open: boolean;
   onClose: () => void;
   onDone: () => void;
@@ -48,7 +48,7 @@ export function ReportSheet({
         }}
       >
         <p className="text-sm leading-6 text-muted">
-          Tell us what seems wrong with {sellerName}&apos;s listing. An admin reviews every report, and {sellerName} is not
+          Tell us what seems wrong with {listerName}&apos;s listing. An admin reviews every report, and {listerName} is not
           told who sent it. If you are in danger, call 000.
         </p>
         <div>

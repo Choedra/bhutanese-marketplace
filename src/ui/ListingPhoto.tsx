@@ -4,7 +4,7 @@ import { cn } from "./cn";
 
 /**
  * A listing photo, resized by Next.js to the size it is shown at. Cards download a small copy
- * (tens of KB) instead of the seller's full upload (often several MB from a phone camera).
+ * (tens of KB) instead of the lister's full upload (often several MB from a phone camera).
  * Fills its parent, which must be `relative` and have a size or aspect ratio.
  *
  * `sizes` tells the browser how wide the photo is shown, so it picks the right copy.

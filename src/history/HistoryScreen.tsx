@@ -43,7 +43,7 @@ function History_() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Service history</h1>
           <p className="mt-1 text-sm text-muted">
-            {buyer ? "Services sellers have marked as done for you." : "Services you have marked as done for buyers."}
+            {buyer ? "Services listers have marked as done for you." : "Services you have marked as done for buyers."}
           </p>
         </div>
         {!buyer && (
@@ -64,7 +64,7 @@ function History_() {
         <EmptyState
           icon={<History className="h-6 w-6" aria-hidden="true" />}
           title="Nothing here yet"
-          body={buyer ? "After a seller marks a service as done, it appears here and you can leave a review." : "When you finish a service, tap Mark done so the buyer can review it."}
+          body={buyer ? "After a lister marks a service as done, it appears here and you can leave a review." : "When you finish a service, tap Mark done so the buyer can review it."}
           action={buyer ? <ButtonLink href="/search">Browse listings</ButtonLink> : undefined}
         />
       ) : (

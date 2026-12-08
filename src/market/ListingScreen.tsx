@@ -189,7 +189,7 @@ function ListingView({ listing }: { listing: ListingDetails }) {
   );
 }
 
-/** The seller: who they are, who vouches for them, how they are rated, and how to reach them. */
+/** The lister: who they are, who vouches for them, how they are rated, and how to reach them. */
 function ListerCard({ listing, actions, footer }: { listing: ListingDetails; actions?: ReactNode; footer?: ReactNode }) {
   const { lister } = listing;
   const vouches = lister.vouches ?? [];
@@ -241,7 +241,7 @@ function ListerCard({ listing, actions, footer }: { listing: ListingDetails; act
           </ul>
         </details>
       ) : (
-        <p className="rounded-xl bg-wash px-3 py-3 text-sm text-muted">No one has vouched for this seller yet.</p>
+        <p className="rounded-xl bg-wash px-3 py-3 text-sm text-muted">No one has vouched for this lister yet.</p>
       )}
 
       <dl className={`grid divide-x divide-line rounded-xl border border-line ${stats.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
@@ -259,7 +259,7 @@ function ListerCard({ listing, actions, footer }: { listing: ListingDetails; act
   );
 }
 
-/** Report the seller. Signed-out visitors sign in first; sellers can't report their own listing. */
+/** Report the lister. Signed-out visitors sign in first; listers can't report their own listing. */
 function ReportLink({ listing, isOwner }: { listing: ListingDetails; isOwner: boolean }) {
   const { signedIn } = useSession();
   const [open, setOpen] = useState(false);
@@ -289,7 +289,7 @@ function ReportLink({ listing, isOwner }: { listing: ListingDetails; isOwner: bo
       </button>
       <ReportSheet
         listingId={listing.id}
-        sellerName={listing.lister.name}
+        listerName={listing.lister.name}
         open={open}
         onClose={() => setOpen(false)}
         onDone={() => {
@@ -301,7 +301,7 @@ function ReportLink({ listing, isOwner }: { listing: ListingDetails; isOwner: bo
   );
 }
 
-/** For the seller: mark the service done for a buyer, which emails them an invitation to review. */
+/** For the lister: mark the service done for a buyer, which emails them an invitation to review. */
 function RequestReviewCard({ listing }: { listing: ListingDetails }) {
   const [open, setOpen] = useState(false);
   const [notice, setNotice] = useState("");
@@ -339,7 +339,7 @@ function RequestReviewCard({ listing }: { listing: ListingDetails }) {
 }
 
 /**
- * For buyers: once they have contacted the seller on WhatsApp, been invited, or had the service
+ * For buyers: once they have contacted the lister on WhatsApp, been invited, or had the service
  * marked done, they can review it here.
  */
 function ReviewCard({ listing }: { listing: ListingDetails }) {
@@ -406,7 +406,7 @@ function SafetyNote() {
       <div className="space-y-1">
         <h2 className="text-sm font-semibold">Before you book</h2>
         <p className="text-sm leading-6 text-muted">
-          Confirm the details, price and availability directly with the seller. Never pay before you have met or are
+          Confirm the details, price and availability directly with the lister. Never pay before you have met or are
           sure the service is real.
         </p>
       </div>
@@ -505,7 +505,7 @@ function ContactActions({ listing, stacked }: { listing: ListingDetails; stacked
   const client = useQueryClient();
 
   const { signedIn, user } = useSession();
-  // Buyers who message a seller can review them later. Sellers and admins are not recorded.
+  // Buyers who message a lister can review them later. Listers and admins are not recorded.
   const recordsContact = user?.accessType === "BUYER" && user.id !== listing.lister.userId;
   const whatsapp = origin ? whatsAppUrl(listing, origin) : null;
   const phone = listing.lister.phoneNumber;
@@ -544,7 +544,7 @@ function ContactActions({ listing, stacked }: { listing: ListingDetails; stacked
     </Button>
   );
 
-  // The seller's own listing: no point messaging or saving yourself.
+  // The lister's own listing: no point messaging or saving yourself.
   if (user && user.id === listing.lister.userId) {
     return (
       <div className={stacked ? "grid grid-cols-2 gap-2" : "mx-auto flex max-w-3xl gap-2"}>
@@ -586,7 +586,7 @@ function ContactActions({ listing, stacked }: { listing: ListingDetails; stacked
         </ButtonLink>
       )}
       {noContact && (
-        <p className="flex-1 self-center text-sm text-muted">This seller has not shared contact details.</p>
+        <p className="flex-1 self-center text-sm text-muted">This lister has not shared contact details.</p>
       )}
       {stacked && !signedIn && !noContact && (
         <p className="text-center text-xs text-muted">You&apos;ll be asked to sign in first.</p>

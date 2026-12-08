@@ -85,8 +85,8 @@ export async function markDone(listingId: string, buyerUserId: string): Promise<
 }
 
 /**
- * Records that a buyer contacted this listing's seller on WhatsApp. The backend uses it to let the
- * buyer review the service, and shows the seller who contacted them when asking for reviews.
+ * Records that a buyer contacted this listing's lister on WhatsApp. The backend uses it to let the
+ * buyer review the service, and shows the lister who contacted them when asking for reviews.
  * Recorded once per buyer and listing; repeat calls do nothing.
  */
 export async function recordWhatsAppContact(listingId: string): Promise<void> {
@@ -103,7 +103,7 @@ export interface ReviewEligibility {
   message: string;
 }
 
-/** Whether a buyer may review this listing: after contacting the seller, an invitation, or a service marked done. */
+/** Whether a buyer may review this listing: after contacting the lister, an invitation, or a service marked done. */
 export async function getReviewEligibility(listingId: string): Promise<ReviewEligibility> {
   const response = await apiFetch(`/api/v1/listings/${listingId}/review-eligibility`, { cache: "no-store" });
   if (!response.ok) throw new Error(await readApiError(response, "Could not check whether you can review this."));

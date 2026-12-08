@@ -57,7 +57,7 @@ export function VouchStep({ userId, onDone }: { userId: string; onDone: () => vo
       <div className="space-y-1.5">
         <h1 className="text-3xl font-semibold tracking-tight">Get vouched</h1>
         <p className="text-muted">
-          Sellers need vouches from people the community already trusts. Ask members you know.
+          Listers need vouches from people the community already trusts. Ask members you know.
         </p>
       </div>
 

@@ -129,7 +129,7 @@ export function LoginScreen() {
     <div className="space-y-6">
       <div className="space-y-1.5">
         <h1 className="text-3xl font-semibold tracking-tight">Welcome back</h1>
-        <p className="text-muted">Sign in to message sellers, post listings and manage your vouches.</p>
+        <p className="text-muted">Sign in to message listers, post listings and manage your vouches.</p>
       </div>
 
       {resetDone && <Alert tone="success">Password reset. Sign in with your new password.</Alert>}

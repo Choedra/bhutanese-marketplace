@@ -2,7 +2,7 @@ import { BadgeCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "./cn";
 
-/** Green is reserved for trust: vouches and verified sellers only. */
+/** Green is reserved for trust: vouches and verified listers only. */
 export function TrustBadge({ count, className }: { count: number; className?: string }) {
   if (count <= 0) return null;
   return (

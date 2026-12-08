@@ -10,7 +10,7 @@ import { Detail, Queue, when } from "./Queue";
 
 export function ReportsScreen() {
   return (
-    <AdminPage title="Scam reports" description="Reports about sellers. Upholding a report restricts the seller.">
+    <AdminPage title="Scam reports" description="Reports about listers. Upholding a report restricts the lister.">
       <CaseList kind="scam-reports" />
     </AdminPage>
   );
@@ -33,7 +33,7 @@ export function FeedbackAdminScreen() {
 }
 
 const APPEAL_KINDS: Array<{ kind: CaseKind; label: string; hint: string }> = [
-  { kind: "scam-appeals", label: "Restriction appeals", hint: "Sellers asking for a scam restriction to be lifted." },
+  { kind: "scam-appeals", label: "Restriction appeals", hint: "Listers asking for a scam restriction to be lifted." },
   { kind: "vouch-appeals", label: "Vouch appeals", hint: "Members who lost their vouches asking to be let back in." },
 ];
 

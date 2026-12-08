@@ -9,7 +9,7 @@ import type { Member } from "./api";
 
 /**
  * Search people by name or email and act on one (offer a vouch, or ask for one).
- * `search` and `act` are passed in so buyers and sellers share the screen.
+ * `search` and `act` are passed in so buyers and listers share the screen.
  */
 export function MemberSearch({
   id,

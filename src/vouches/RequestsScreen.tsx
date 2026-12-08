@@ -15,7 +15,7 @@ import {
   requestVouch,
   respondToRequest,
   searchMembers,
-  searchSellers,
+  searchListers,
 } from "./api";
 import { MemberSearch } from "./MemberSearch";
 import { ListSkeleton, Pager, date } from "./VouchesScreen";
@@ -31,17 +31,17 @@ export function RequestsScreen() {
 function Requests() {
   const { user } = useSession();
   if (!user) return null;
-  const seller = user.accessType === "LISTER";
+  const lister = user.accessType === "LISTER";
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Requests</h1>
         <p className="mt-1 text-sm text-muted">
-          {seller ? "Ask people you know to vouch for you." : "Answer vouch requests, or vouch for a seller you trust."}
+          {lister ? "Ask people you know to vouch for you." : "Answer vouch requests, or vouch for a lister you trust."}
         </p>
       </div>
-      {seller ? <SellerRequests /> : <BuyerRequests />}
+      {lister ? <ListerRequests /> : <BuyerRequests />}
     </div>
   );
 }
@@ -51,14 +51,14 @@ function BuyerRequests() {
     <>
       <Incoming />
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold tracking-tight">Vouch for a seller</h2>
+        <h2 className="text-lg font-semibold tracking-tight">Vouch for a lister</h2>
         <MemberSearch
           id="offer"
-          label="Find a seller"
+          label="Find a lister"
           hint="Only vouch for people you know and trust."
           actionLabel="Vouch"
           doneLabel="Vouched"
-          search={searchSellers}
+          search={searchListers}
           act={(member) => offerVouch(member.userId)}
           invalidate={[["given-vouches"]]}
         />
@@ -92,7 +92,7 @@ function Incoming() {
         <EmptyState
           icon={<Inbox className="h-6 w-6" aria-hidden="true" />}
           title="No requests right now"
-          body="When a seller asks for your vouch, it will show up here."
+          body="When a lister asks for your vouch, it will show up here."
         />
       ) : (
         <ul className="space-y-3">
@@ -127,7 +127,7 @@ function Incoming() {
   );
 }
 
-function SellerRequests() {
+function ListerRequests() {
   const [page, setPage] = useState(1);
   const sent = useQuery({ queryKey: ["sent-vouch-requests", page], queryFn: () => getSentRequests(page) });
   const items = sent.data?.items ?? [];

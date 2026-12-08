@@ -76,7 +76,7 @@ export function PostScreen() {
   );
 }
 
-/** Only sellers who are not restricted can post. */
+/** Only listers who are not restricted can post. */
 function PostGate() {
   const { user } = useSession();
   const restrictions = useMyRestrictions();
@@ -85,7 +85,7 @@ function PostGate() {
     return (
       <div className="mx-auto max-w-xl space-y-4">
         <h1 className="text-2xl font-semibold tracking-tight">Post a listing</h1>
-        <Alert>Only seller accounts can post listings. Create a seller account to offer a service.</Alert>
+        <Alert>Only lister accounts can post listings. Create a lister account to offer a service.</Alert>
         <ButtonLink href="/" variant="secondary">
           Back to browsing
         </ButtonLink>

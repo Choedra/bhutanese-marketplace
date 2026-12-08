@@ -152,7 +152,7 @@ export interface ListerWithdrawalSummary {
 export const getListerWithdrawalSummary = (listerId: string) =>
   call<ListerWithdrawalSummary>(
     `/admin/vouch-withdrawals/listers/${encodeURIComponent(listerId)}/history?page=1&size=1&status=ALL`,
-    "Could not load the seller's history.",
+    "Could not load the lister's history.",
   );
 
 export async function getFeedbackImage(id: string): Promise<Blob> {

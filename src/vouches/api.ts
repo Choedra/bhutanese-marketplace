@@ -1,7 +1,7 @@
 import { apiFetch } from "@/src/lib/api/client";
 import { readApiError } from "@/src/lib/api/readApiError";
 
-/** One person in a search result, for both "offer a vouch" (buyers) and "ask for a vouch" (sellers). */
+/** One person in a search result, for both "offer a vouch" (buyers) and "ask for a vouch" (listers). */
 export interface Member {
   userId: string;
   name: string;
@@ -80,13 +80,13 @@ export const getIncomingRequests = () =>
 export const respondToRequest = (userId: string, requestId: string, accept: boolean) =>
   call<unknown>(`/vouch-requests/users/${userId}/requests/${requestId}/respond`, "Could not send your answer.", json({ accept }));
 
-export const searchSellers = (query: string, signal?: AbortSignal) =>
+export const searchListers = (query: string, signal?: AbortSignal) =>
   call<Member[]>(`/buyer/vouches/listers/search?${new URLSearchParams({ query })}`, "Search failed.", { signal });
 
-export const offerVouch = (sellerId: string) =>
-  call<unknown>(`/buyer/vouches/listers/${encodeURIComponent(sellerId)}`, "Could not give your vouch.", { method: "POST" });
+export const offerVouch = (listerId: string) =>
+  call<unknown>(`/buyer/vouches/listers/${encodeURIComponent(listerId)}`, "Could not give your vouch.", { method: "POST" });
 
-// Sellers
+// Listers
 export const getReceivedVouches = (page: number) =>
   call<Page<ReceivedVouch>>(`/lister/vouches?page=${page}`, "Could not load your vouches.");
 

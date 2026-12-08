@@ -19,7 +19,7 @@ export function PricingFields({
   error?: string;
 }) {
   const options: { value: PricingType; title: string; hint: string }[] = [
-    { value: "PAID", title: "Paid", hint: "Customers pay you" },
+    { value: "PAID", title: "Paid", hint: "Buyers pay you" },
     { value: "FREE", title: "Free", hint: "No charge" },
   ];
 

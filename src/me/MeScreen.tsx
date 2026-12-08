@@ -25,8 +25,8 @@ function MeHub() {
     ...(user.accessType === "LISTER"
       ? [{ href: "/me/insights", icon: BarChart3, title: "Insights", body: "Views, vouches, reviews and services done" }, { href: "/me/listings", icon: Store, title: "My listings", body: "Edit, update photos and prices, or delete" }]
       : []),
-    { href: "/me/vouches", icon: ShieldCheck, title: "Vouches", body: user.accessType === "LISTER" ? "People who vouch for you" : "Sellers you have vouched for" },
-    { href: "/me/requests", icon: ClipboardList, title: "Vouch requests", body: user.accessType === "LISTER" ? "Ask people to vouch for you" : "Answer requests, or vouch for a seller" },
+    { href: "/me/vouches", icon: ShieldCheck, title: "Vouches", body: user.accessType === "LISTER" ? "People who vouch for you" : "Listers you have vouched for" },
+    { href: "/me/requests", icon: ClipboardList, title: "Vouch requests", body: user.accessType === "LISTER" ? "Ask people to vouch for you" : "Answer requests, or vouch for a lister" },
     { href: "/me/history", icon: History, title: "Service history", body: user.accessType === "LISTER" ? "Services done, ask for reviews" : "Services done for you, write reviews" },
     ...(user.accessType === "LISTER"
       ? [{ href: "/me/account", icon: ShieldAlert, title: "Account status", body: "Restrictions and appeals" }]
@@ -43,7 +43,7 @@ function MeHub() {
           <h1 className="truncate text-2xl font-semibold tracking-tight">{name}</h1>
           <p className="truncate text-sm text-muted">{user.email}</p>
           <div className="mt-1.5">
-            <Badge>{isAdmin ? "Admin" : user.accessType === "LISTER" ? "Seller" : "Buyer"}</Badge>
+            <Badge>{isAdmin ? "Admin" : user.accessType === "LISTER" ? "Lister" : "Buyer"}</Badge>
           </div>
         </div>
       </div>

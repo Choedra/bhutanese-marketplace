@@ -17,7 +17,7 @@ import { assetUrl } from "@/src/market/format";
 import { Alert, Avatar, Button, Card, Field, TrustBadge } from "@/src/ui";
 
 /**
- * Shown when a seller signs in but has lost vouches. They get a short-lived recovery
+ * Shown when a lister signs in but has lost vouches. They get a short-lived recovery
  * session (kept in memory only) to ask buyers for vouches until the minimum is met.
  */
 export function VouchRecoveryScreen() {

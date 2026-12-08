@@ -22,16 +22,16 @@ export function VouchesScreen() {
 function Vouches() {
   const { user } = useSession();
   if (!user) return null;
-  const seller = user.accessType === "LISTER";
+  const lister = user.accessType === "LISTER";
   return (
     <div className="mx-auto max-w-2xl space-y-5">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Vouches</h1>
         <p className="mt-1 text-sm text-muted">
-          {seller ? "People who stand behind you. More vouches mean more trust." : "Sellers you have vouched for."}
+          {lister ? "People who stand behind you. More vouches mean more trust." : "Listers you have vouched for."}
         </p>
       </div>
-      {seller ? <Received /> : <Given />}
+      {lister ? <Received /> : <Given />}
     </div>
   );
 }
@@ -105,7 +105,7 @@ function Given() {
         <EmptyState
           icon={<HandHeart className="h-6 w-6" aria-hidden="true" />}
           title="You have not vouched for anyone"
-          body="When a seller you know asks, or from the Requests tab, you can give your vouch."
+          body="When a lister you know asks, or from the Requests tab, you can give your vouch."
         />
       ) : (
         <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-white">
