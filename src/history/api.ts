@@ -52,6 +52,8 @@ export interface Buyer {
   lastName: string;
   alreadyReviewed: boolean;
   requestPending: boolean;
+  whatsappContacted?: boolean;
+  email?: string | null;
 }
 
 export async function searchBuyers(listingId: string, query: string, signal?: AbortSignal): Promise<Buyer[]> {
@@ -80,4 +82,30 @@ export async function markDone(listingId: string, buyerUserId: string): Promise<
     );
   }
   return "Marked as done, and the buyer was invited to leave a review.";
+}
+
+/**
+ * Records that a buyer contacted this listing's seller on WhatsApp. The backend uses it to let the
+ * buyer review the service, and shows the seller who contacted them when asking for reviews.
+ * Recorded once per buyer and listing; repeat calls do nothing.
+ */
+export async function recordWhatsAppContact(listingId: string): Promise<void> {
+  const response = await apiFetch(`/api/v1/listings/${listingId}/review-contact`, { method: "POST", keepalive: true });
+  if (!response.ok) throw new Error(await readApiError(response, "Could not record the contact."));
+}
+
+export interface ReviewEligibility {
+  listingId: string;
+  canReview: boolean;
+  whatsappContacted: boolean;
+  invited: boolean;
+  reviewAlreadyExists: boolean;
+  message: string;
+}
+
+/** Whether a buyer may review this listing: after contacting the seller, an invitation, or a service marked done. */
+export async function getReviewEligibility(listingId: string): Promise<ReviewEligibility> {
+  const response = await apiFetch(`/api/v1/listings/${listingId}/review-eligibility`, { cache: "no-store" });
+  if (!response.ok) throw new Error(await readApiError(response, "Could not check whether you can review this."));
+  return response.json();
 }

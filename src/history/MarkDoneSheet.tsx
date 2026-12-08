@@ -6,14 +6,28 @@ import { useMyListings } from "@/src/features/listing/hooks/useMyListings";
 import { Alert, Avatar, Button, Field, Sheet } from "@/src/ui";
 import { markDone, searchBuyers, type Buyer } from "./api";
 
-export function MarkDoneSheet({ open, onClose, onDone }: { open: boolean; onClose: () => void; onDone: (message: string) => void }) {
+/**
+ * A lister marks a service as done for a buyer, which emails the buyer a review invitation.
+ * Pass `listingId` to fix the listing (on the listing page); without it the lister picks one.
+ */
+export function MarkDoneSheet({
+  open,
+  onClose,
+  onDone,
+  listingId: fixedListingId,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onDone: (message: string) => void;
+  listingId?: string;
+}) {
   const listings = useMyListings();
   const active = (listings.data?.listings ?? []).filter((listing) => listing.status === "ACTIVE");
   const [chosen, setChosen] = useState("");
   const [text, setText] = useState("");
   const [query, setQuery] = useState("");
   const client = useQueryClient();
-  const listingId = chosen || active[0]?.id || "";
+  const listingId = fixedListingId ?? (chosen || active[0]?.id || "");
 
   useEffect(() => {
     const timer = setTimeout(() => setQuery(text.trim()), 350);
@@ -40,29 +54,31 @@ export function MarkDoneSheet({ open, onClose, onDone }: { open: boolean; onClos
   return (
     <Sheet open={open} onClose={() => !mark.isPending && onClose()} title="Mark a service as done">
       <div className="space-y-4">
-        {listings.isLoading ? (
+        {fixedListingId ? null : listings.isLoading ? (
           <p className="text-sm text-muted">Loading your listings</p>
         ) : active.length === 0 ? (
           <Alert tone="info">You need an active listing to mark a service as done.</Alert>
         ) : (
+          <div>
+            <label htmlFor="done-listing" className="mb-1.5 block text-sm font-medium">
+              Which listing?
+            </label>
+            <select
+              id="done-listing"
+              value={listingId}
+              onChange={(event) => setChosen(event.target.value)}
+              className="h-12 w-full rounded-xl border border-line-strong bg-white px-3 text-base outline-none focus:border-ink sm:text-sm"
+            >
+              {active.map((listing) => (
+                <option key={listing.id} value={listing.id}>
+                  {listing.listingTitle}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+        {listingId && (
           <>
-            <div>
-              <label htmlFor="done-listing" className="mb-1.5 block text-sm font-medium">
-                Which listing?
-              </label>
-              <select
-                id="done-listing"
-                value={listingId}
-                onChange={(event) => setChosen(event.target.value)}
-                className="h-12 w-full rounded-xl border border-line-strong bg-white px-3 text-base outline-none focus:border-ink sm:text-sm"
-              >
-                {active.map((listing) => (
-                  <option key={listing.id} value={listing.id}>
-                    {listing.listingTitle}
-                  </option>
-                ))}
-              </select>
-            </div>
             <Field
               label="Who was it for?"
               hint="Search the buyer by name or email. They get a review invitation."
@@ -83,7 +99,12 @@ export function MarkDoneSheet({ open, onClose, onDone }: { open: boolean; onClos
                       <Avatar name={name} className="h-10 w-10" />
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-medium">{name}</p>
-                        {buyer.alreadyReviewed && <p className="text-xs text-muted">Already reviewed</p>}
+                        {buyer.email && <p className="truncate text-xs text-muted">{buyer.email}</p>}
+                        {buyer.alreadyReviewed ? (
+                          <p className="text-xs text-muted">Already reviewed</p>
+                        ) : buyer.whatsappContacted ? (
+                          <p className="text-xs text-trust-ink">Contacted you on WhatsApp</p>
+                        ) : null}
                       </div>
                       <Button variant="secondary" className="min-h-9 px-3 text-sm" disabled={mark.isPending} onClick={() => mark.mutate(buyer)}>
                         Mark done
