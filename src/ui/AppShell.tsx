@@ -64,7 +64,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-white/80 px-4 backdrop-blur-md lg:hidden">
-        <Link href="/" className="text-lg font-semibold tracking-tight">
+        <Link href="/" className="inline-flex min-h-11 items-center text-lg font-semibold tracking-tight">
           <Wordmark className="text-[15px] sm:text-base" />
         </Link>
         <AuthActions />
@@ -72,7 +72,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <header className="sticky top-0 z-30 hidden border-b border-line bg-white/80 backdrop-blur-md lg:block">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-8">
-          <Link href="/" className="text-lg font-semibold tracking-tight">
+          <Link href="/" className="inline-flex min-h-11 items-center text-lg font-semibold tracking-tight">
             <Wordmark className="text-[15px] sm:text-base" />
           </Link>
           <nav aria-label="Main" className="ml-auto flex items-center gap-1">

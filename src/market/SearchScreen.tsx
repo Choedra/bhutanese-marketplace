@@ -98,6 +98,7 @@ export function SearchScreen() {
         />
       ) : (
         <>
+          <h2 className="sr-only">Listings</h2>
           <ListingGrid>
             {listings.map((listing) => (
               <ListingCard key={listing.id} listing={listing} />

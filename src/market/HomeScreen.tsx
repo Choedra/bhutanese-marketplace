@@ -40,7 +40,7 @@ export function HomeScreen() {
           <h2 id="latest-heading" className="text-xl font-semibold tracking-tight">
             Just listed
           </h2>
-          <Link href="/search" className="inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-ink">
+          <Link href="/search" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-ink">
             View all <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
@@ -108,10 +108,10 @@ export function HomeScreen() {
       </section>
 
       <footer className="flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-6 text-sm text-muted">
-        <Link href="/terms" className="hover:text-ink">
+        <Link href="/terms" className="inline-flex min-h-11 items-center hover:text-ink">
           Terms
         </Link>
-        <Link href="/privacy" className="hover:text-ink">
+        <Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-ink">
           Privacy
         </Link>
         <span className="ml-auto">Bhutanese Marketplace</span>

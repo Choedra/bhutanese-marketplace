@@ -92,7 +92,7 @@ export function VouchRecoveryScreen() {
       <div className="space-y-4">
         <h1 className="text-3xl font-semibold tracking-tight">Recovery session ended</h1>
         {error ? <Alert tone="error">{error}</Alert> : <Alert>Sign in to start getting your vouches back.</Alert>}
-        <Link href="/login" className="inline-block font-semibold underline underline-offset-4">
+        <Link href="/login" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
           Back to sign in
         </Link>
       </div>

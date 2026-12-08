@@ -91,7 +91,7 @@ export function LoginScreen() {
           autoComplete="current-password"
           error={errors.password}
           labelAction={
-            <Link href="/forgot" className="text-sm font-medium text-muted hover:text-ink">
+            <Link href="/forgot" className="inline-flex min-h-11 items-center text-sm font-medium text-muted hover:text-ink">
               Forgot password?
             </Link>
           }
