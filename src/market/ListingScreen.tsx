@@ -12,7 +12,6 @@ import {
   MessageCircle,
   MessageSquareText,
   Pencil,
-  Phone,
   Share2,
   ShieldCheck,
   Star,
@@ -493,7 +492,7 @@ function Gallery({ images, title }: { images: ListingDetails["images"]; title: s
   );
 }
 
-/** WhatsApp, call and share. WhatsApp is the main way people contact each other. */
+/** WhatsApp, save and share. WhatsApp is the main way people contact each other. */
 function ContactActions({ listing, stacked }: { listing: ListingDetails; stacked?: boolean }) {
   // Empty on the server, the real origin in the browser, without an effect.
   const origin = useSyncExternalStore(
@@ -508,7 +507,6 @@ function ContactActions({ listing, stacked }: { listing: ListingDetails; stacked
   // Buyers who message a lister can review them later. Listers and admins are not recorded.
   const recordsContact = user?.accessType === "BUYER" && user.id !== listing.lister.userId;
   const whatsapp = origin ? whatsAppUrl(listing, origin) : null;
-  const phone = listing.lister.phoneNumber;
   // Contact details are for members: signed-out visitors go to sign in, then come back here.
   const signIn = `/login?next=${encodeURIComponent(`/listing/${listing.id}`)}`;
 
@@ -527,7 +525,8 @@ function ContactActions({ listing, stacked }: { listing: ListingDetails; stacked
     }
   }
 
-  const noContact = !whatsapp && !phone;
+  // Checked on the link itself: `whatsapp` is still null on the server, before the origin is known.
+  const noContact = !listing.lister.whatsappLink;
   // Square icon buttons in the phone bar, so WhatsApp gets the rest of the width.
   const iconOnly = "w-12 shrink-0 px-0!";
   const shareButton = (
@@ -577,12 +576,6 @@ function ContactActions({ listing, stacked }: { listing: ListingDetails; stacked
         >
           <MessageCircle className="h-4 w-4" aria-hidden="true" />
           {stacked ? "Message on WhatsApp" : "WhatsApp"}
-        </ButtonLink>
-      )}
-      {phone && (
-        <ButtonLink href={signedIn ? `tel:${phone}` : signIn} variant={whatsapp ? "secondary" : "primary"} size="lg" block={stacked} className={stacked ? "" : whatsapp ? iconOnly : "flex-1"}>
-          <Phone className="h-4 w-4" aria-hidden="true" />
-          {stacked || !whatsapp ? "Call" : <span className="sr-only">Call</span>}
         </ButtonLink>
       )}
       {noContact && (
