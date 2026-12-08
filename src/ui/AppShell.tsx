@@ -116,7 +116,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   href={tab.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors",
+                    "flex h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-[color,transform] duration-150 active:scale-90",
                     active ? "text-ink" : "text-faint",
                   )}
                 >
