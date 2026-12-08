@@ -33,7 +33,7 @@ export function Button({
   ...props
 }: Common & Omit<ButtonHTMLAttributes<HTMLButtonElement>, keyof Common>) {
   return (
-    <button type={type} className={cn(base, variants[variant], sizes[size], block && "w-full", className)} {...props} />
+    <button type={type} className={cn(base, variants[variant], sizes[size], block && "w-full min-w-0 shrink!", className)} {...props} />
   );
 }
 
@@ -47,7 +47,7 @@ export function ButtonLink({
   ...props
 }: Common & { href: string } & Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, keyof Common | "href">) {
   const external = /^(https?:|tel:|mailto:)/.test(href);
-  const classes = cn(base, variants[variant], sizes[size], block && "w-full", className);
+  const classes = cn(base, variants[variant], sizes[size], block && "w-full min-w-0 shrink!", className);
   return external ? (
     <a href={href} className={classes} {...props}>
       {children}
