@@ -4,6 +4,7 @@ import {
   GraduationCap,
   Home,
   LayoutGrid,
+  Shirt,
   Sparkles,
   UtensilsCrossed,
   type LucideIcon,
@@ -21,6 +22,7 @@ export const LISTING_CATEGORIES = [
   "Home Services",
   "Beauty & Wellness",
   "Professional Services",
+  "Clothing",
   "Other",
 ] as const;
 
@@ -71,6 +73,12 @@ export const CATEGORY_META: Record<ListingCategory, CategoryMeta> = {
     icon: Briefcase,
     description: "Tax returns, resumes and career advice",
     tile: "bg-[#e6f6f8] text-[#0e7c86]",
+  },
+  Clothing: {
+    name: "Clothing",
+    icon: Shirt,
+    description: "New and second-hand clothes, gho and kira",
+    tile: "bg-[#eef4ff] text-[#3355cc]",
   },
   Other: {
     name: "Other",

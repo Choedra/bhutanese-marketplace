@@ -7,13 +7,14 @@ import { useSearchListings } from "@/src/features/listing/hooks/useSearchListing
 import { ButtonLink, Chip, ChipRow, EmptyState } from "@/src/ui";
 import { ListingCard, ListingGrid, ListingGridSkeleton } from "./ListingCard";
 import { SearchBar } from "./SearchBar";
+import { CtaBanner, Faq, HomeFooter, HowItWorks, TrustStrip } from "./home/sections";
 
 export function HomeScreen() {
   const latest = useSearchListings({ page: 1, size: 8 });
   const listings = latest.data?.listings ?? [];
 
   return (
-    <div className="space-y-10 sm:space-y-12">
+    <div className="space-y-12 sm:space-y-16">
       <section className="space-y-5 pt-2 lg:pt-6">
         <div className="max-w-2xl space-y-2">
           <h1 className="text-balance text-3xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">
@@ -37,7 +38,7 @@ export function HomeScreen() {
 
       <section aria-labelledby="latest-heading" className="space-y-4">
         <div className="flex items-end justify-between">
-          <h2 id="latest-heading" className="text-xl font-semibold tracking-tight">
+          <h2 id="latest-heading" className="text-2xl font-semibold tracking-tight sm:text-3xl">
             Just listed
           </h2>
           <Link href="/search" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-ink">
@@ -69,8 +70,10 @@ export function HomeScreen() {
         )}
       </section>
 
+      <TrustStrip />
+
       <section aria-labelledby="browse-heading" className="space-y-4">
-        <h2 id="browse-heading" className="text-xl font-semibold tracking-tight">
+        <h2 id="browse-heading" className="text-2xl font-semibold tracking-tight sm:text-3xl">
           Browse by category
         </h2>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -95,27 +98,13 @@ export function HomeScreen() {
         </div>
       </section>
 
-      <section className="rounded-[var(--radius-card)] bg-primary p-6 text-white sm:p-10">
-        <h2 className="max-w-md text-2xl font-semibold tracking-tight sm:text-3xl">
-          Offer something to your community. It is free.
-        </h2>
-        <p className="mt-2 max-w-md text-sm text-white/70">
-          Post a listing in a few minutes and let people message you straight on WhatsApp.
-        </p>
-        <ButtonLink href="/post" variant="secondary" size="lg" className="mt-5 border-transparent">
-          Post a listing
-        </ButtonLink>
-      </section>
+      <HowItWorks />
 
-      <footer className="flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-6 text-sm text-muted">
-        <Link href="/terms" className="inline-flex min-h-11 items-center hover:text-ink">
-          Terms
-        </Link>
-        <Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-ink">
-          Privacy
-        </Link>
-        <span className="ml-auto">Bhutanese Marketplace</span>
-      </footer>
+      <CtaBanner />
+
+      <Faq />
+
+      <HomeFooter />
     </div>
   );
 }
