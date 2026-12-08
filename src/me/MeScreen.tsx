@@ -1,0 +1,62 @@
+"use client";
+
+import { ChevronRight, LogOut, UserRound } from "lucide-react";
+import Link from "next/link";
+import { RequireAuth } from "@/src/session/RequireAuth";
+import { useSession } from "@/src/session/useSession";
+import { assetUrl } from "@/src/market/format";
+import { Avatar, Badge, Button } from "@/src/ui";
+
+export function MeScreen() {
+  return (
+    <RequireAuth>
+      <MeHub />
+    </RequireAuth>
+  );
+}
+
+function MeHub() {
+  const { user, name, logout } = useSession();
+  if (!user) return null;
+
+  const isAdmin = user.roles?.includes("ADMIN");
+  const links = [
+    { href: "/me/profile", icon: UserRound, title: "Profile and privacy", body: "Photo, bio and what others can see" },
+  ];
+
+  return (
+    <div className="mx-auto max-w-xl space-y-6">
+      <div className="flex items-center gap-4">
+        <Avatar name={name} src={assetUrl(user.profileImageUrl)} className="h-16 w-16 text-lg" />
+        <div className="min-w-0">
+          <h1 className="truncate text-2xl font-semibold tracking-tight">{name}</h1>
+          <p className="truncate text-sm text-muted">{user.email}</p>
+          <div className="mt-1.5">
+            <Badge>{isAdmin ? "Admin" : user.accessType === "LISTER" ? "Seller" : "Buyer"}</Badge>
+          </div>
+        </div>
+      </div>
+
+      <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-white">
+        {links.map((link) => (
+          <li key={link.title}>
+            <Link href={link.href} className="flex items-center gap-3 p-4 transition-colors hover:bg-wash">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-wash">
+                <link.icon className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium">{link.title}</span>
+                <span className="block text-sm text-muted">{link.body}</span>
+              </span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-faint" aria-hidden="true" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+
+      <Button variant="secondary" block size="lg" onClick={logout}>
+        <LogOut className="h-4 w-4" aria-hidden="true" /> Log out
+      </Button>
+    </div>
+  );
+}

@@ -1,0 +1,113 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState, type FormEvent } from "react";
+import { useLogin } from "@/src/features/auth/hooks/useLogin";
+import { useAuthStore } from "@/src/features/auth/store/authStore";
+import { useVouchRecoveryStore } from "@/src/features/auth/store/vouchRecoveryStore";
+import { safeNext, useSession } from "@/src/session/useSession";
+import { Alert, Button, Field, PasswordField } from "@/src/ui";
+
+export function LoginScreen() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const next = safeNext(params.get("next")) ?? "/";
+  const resetDone = params.get("reset") === "1";
+
+  const { ready, signedIn } = useSession();
+  const login = useLogin();
+  const recoveryNotice = useVouchRecoveryStore((state) => state.completionNotice);
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+  const [serverError, setServerError] = useState("");
+
+  // Already signed in: nothing to do here.
+  useEffect(() => {
+    if (ready && signedIn) router.replace(next);
+  }, [ready, signedIn, router, next]);
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    const nextErrors: typeof errors = {};
+    if (!email.trim()) nextErrors.email = "Enter your email address.";
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) nextErrors.email = "Enter a valid email address.";
+    if (!password) nextErrors.password = "Enter your password.";
+    setErrors(nextErrors);
+    setServerError("");
+    if (Object.keys(nextErrors).length) return;
+
+    useVouchRecoveryStore.getState().dismissCompletionNotice();
+    login.mutate(
+      { identifier: email.trim().toLowerCase(), password },
+      {
+        onSuccess: (response) => {
+          if (response.loginStatus === "VOUCH_REQUIRED") {
+            // This account has lost vouches and must recover them before it can sign in.
+            useAuthStore.getState().clearSession();
+            useVouchRecoveryStore.getState().start(response);
+            router.push("/vouch-recovery");
+            return;
+          }
+          if (response.loginStatus !== "AUTHENTICATED" || !response.tokens?.accessToken || !response.tokens?.refreshToken) {
+            useAuthStore.getState().clearSession();
+            setServerError("Unable to sign in. Please try again.");
+            return;
+          }
+          useVouchRecoveryStore.getState().clear();
+          useAuthStore.getState().setSession(response.tokens);
+          router.replace(next);
+        },
+        onError: (error) => setServerError(error.message || "Unable to sign in. Please try again."),
+      },
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="space-y-1.5">
+        <h1 className="text-3xl font-semibold tracking-tight">Welcome back</h1>
+        <p className="text-muted">Sign in to message sellers, post listings and manage your vouches.</p>
+      </div>
+
+      {resetDone && <Alert tone="success">Password reset. Sign in with your new password.</Alert>}
+      {recoveryNotice && <Alert tone="success">You now have enough vouches. Sign in to get full access back.</Alert>}
+
+      <form onSubmit={submit} noValidate className="space-y-4">
+        <Field
+          label="Email"
+          type="email"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          autoComplete="email"
+          placeholder="you@example.com"
+          error={errors.email}
+        />
+        <PasswordField
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          autoComplete="current-password"
+          error={errors.password}
+          labelAction={
+            <Link href="/forgot" className="text-sm font-medium text-muted hover:text-ink">
+              Forgot password?
+            </Link>
+          }
+        />
+        {serverError && <Alert tone="error">{serverError}</Alert>}
+        <Button type="submit" size="lg" block disabled={login.isPending}>
+          {login.isPending ? "Signing in" : "Sign in"}
+        </Button>
+      </form>
+
+      <p className="text-center text-sm text-muted">
+        New here?{" "}
+        <Link href="/signup" className="font-semibold text-ink underline underline-offset-4">
+          Create an account
+        </Link>
+      </p>
+    </div>
+  );
+}

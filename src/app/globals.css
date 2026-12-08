@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+/*
+ * Bhutanese Marketplace design tokens.
+ * Clean and monochrome: near-white canvas, black actions, one teal accent
+ * reserved for trust (vouches and verified signals).
+ */
+@theme {
+  --color-background: #fafafa;
+  --color-surface: #ffffff;
+
+  --color-ink: #0a0a0a;
+  --color-muted: #52525b;
+  --color-faint: #71717a;
+
+  --color-line: #e4e4e7;
+  --color-line-strong: #d4d4d8;
+
+  --color-primary: #0a0a0a;
+  --color-wash: #f4f4f5;
+
+  --color-trust: #0d9488;
+  --color-trust-tint: #f0fdfa;
+
+  --color-danger: #dc2626;
+  --color-danger-tint: #fef2f2;
+
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 0.875rem;
+  --shadow-sheet: 0 -16px 40px -16px rgba(10, 10, 10, 0.3);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-ink);
+    min-height: 100dvh;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
