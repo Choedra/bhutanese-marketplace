@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart3, ShieldHalf, ChevronRight, History, LogOut, MessageSquare, ShieldAlert, ShieldCheck, Store, UserRound } from "lucide-react";
+import { BarChart3, ClipboardList, ShieldHalf, ChevronRight, History, LogOut, MessageSquare, ShieldAlert, ShieldCheck, Store, UserRound } from "lucide-react";
 import Link from "next/link";
 import { RequireAuth } from "@/src/session/RequireAuth";
 import { useSession } from "@/src/session/useSession";
@@ -26,6 +26,7 @@ function MeHub() {
       ? [{ href: "/me/insights", icon: BarChart3, title: "Insights", body: "Views, vouches, reviews and services done" }, { href: "/me/listings", icon: Store, title: "My listings", body: "Edit, update photos and prices, or delete" }]
       : []),
     { href: "/me/vouches", icon: ShieldCheck, title: "Vouches", body: user.accessType === "LISTER" ? "People who vouch for you" : "Sellers you have vouched for" },
+    { href: "/me/requests", icon: ClipboardList, title: "Vouch requests", body: user.accessType === "LISTER" ? "Ask people to vouch for you" : "Answer requests, or vouch for a seller" },
     { href: "/me/history", icon: History, title: "Service history", body: user.accessType === "LISTER" ? "Services done, ask for reviews" : "Services done for you, write reviews" },
     ...(user.accessType === "LISTER"
       ? [{ href: "/me/account", icon: ShieldAlert, title: "Account status", body: "Restrictions and appeals" }]

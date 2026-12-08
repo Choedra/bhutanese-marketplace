@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardList, House, Plus, Search, UserRound, type LucideIcon } from "lucide-react";
+import { Heart, House, Plus, Search, UserRound, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -10,19 +10,16 @@ import { Wordmark } from "./Wordmark";
 
 type Tab = { href: string; label: string; icon: LucideIcon; primary?: boolean };
 
-// "Saved" replaces "Requests" once the favourites endpoint exists (see docs/frontend-rebuild-plan.md, B3).
 const TABS: Tab[] = [
   { href: "/", label: "Home", icon: House },
   { href: "/search", label: "Search", icon: Search },
   { href: "/post", label: "Post", icon: Plus, primary: true },
-  { href: "/me/requests", label: "Requests", icon: ClipboardList },
+  { href: "/saved", label: "Saved", icon: Heart },
   { href: "/me", label: "Me", icon: UserRound },
 ];
 
 function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
-  // "/me" must not stay active on "/me/requests", which has its own tab.
-  if (href === "/me") return pathname === "/me" || (pathname.startsWith("/me/") && !pathname.startsWith("/me/requests"));
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 

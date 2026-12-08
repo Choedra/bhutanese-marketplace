@@ -8,6 +8,7 @@ import { useListing } from "@/src/features/listing/hooks/useListing";
 import type { ListingDetails, ListingReview } from "@/src/features/listing/types/listing";
 import { Avatar, Badge, Button, ButtonLink, Card, EmptyState, Skeleton, TrustBadge } from "@/src/ui";
 import { useSession } from "@/src/session/useSession";
+import { SaveButton } from "@/src/favourites/SaveButton";
 import { assetUrl, formatLocation, formatPrice, whatsAppUrl } from "./format";
 
 export function ListingScreen({ id }: { id: string }) {
@@ -294,6 +295,7 @@ function ContactActions({ listing, stacked }: { listing: ListingDetails; stacked
       {noContact && (
         <p className="flex-1 self-center text-sm text-muted">This seller has not shared contact details.</p>
       )}
+      <SaveButton listingId={listing.id} listingTitle={listing.listingTitle} look="button" label={stacked} block={stacked} />
       <Button variant="secondary" size="lg" block={stacked} onClick={share} aria-label="Share listing">
         <Share2 className="h-4 w-4" aria-hidden="true" />
         {stacked ? (copied ? "Link copied" : "Share") : copied ? "Copied" : <span className="sr-only">Share</span>}
