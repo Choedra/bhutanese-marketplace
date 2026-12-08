@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart3, ChevronRight, History, LogOut, MessageSquare, ShieldAlert, ShieldCheck, Store, UserRound } from "lucide-react";
+import { BarChart3, ShieldHalf, ChevronRight, History, LogOut, MessageSquare, ShieldAlert, ShieldCheck, Store, UserRound } from "lucide-react";
 import Link from "next/link";
 import { RequireAuth } from "@/src/session/RequireAuth";
 import { useSession } from "@/src/session/useSession";
@@ -21,6 +21,7 @@ function MeHub() {
 
   const isAdmin = user.roles?.includes("ADMIN");
   const links = [
+    ...(isAdmin ? [{ href: "/admin", icon: ShieldHalf, title: "Admin", body: "Reports, appeals, reviews and feedback" }] : []),
     ...(user.accessType === "LISTER"
       ? [{ href: "/me/insights", icon: BarChart3, title: "Insights", body: "Views, vouches, reviews and services done" }, { href: "/me/listings", icon: Store, title: "My listings", body: "Edit, update photos and prices, or delete" }]
       : []),

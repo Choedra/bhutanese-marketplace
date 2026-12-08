@@ -37,7 +37,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${geist.variable} h-full antialiased`}>
-      <body className="min-h-full font-sans">
+      {/* Browser extensions (e.g. ColorZilla's cz-shortcut-listen) add attributes to <body> before React loads.
+          This only ignores attribute differences on <body> itself; mismatches inside the page still show. */}
+      <body className="min-h-full font-sans" suppressHydrationWarning>
         <QueryProvider>{children}</QueryProvider>
         <RegisterServiceWorker />
       </body>
