@@ -11,7 +11,9 @@ export async function getListingById(
   });
 
   if (!res.ok) {
-    throw new Error(await readApiError(res, "Failed to fetch listing"));
+    const error = new Error(await readApiError(res, "Failed to fetch listing"));
+    Object.assign(error, { status: res.status });
+    throw error;
   }
 
   return res.json();

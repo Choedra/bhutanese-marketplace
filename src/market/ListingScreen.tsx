@@ -7,6 +7,7 @@ import { formatAvailabilityDays } from "@/src/features/listing/utils/availabilit
 import { useListing } from "@/src/features/listing/hooks/useListing";
 import type { ListingDetails, ListingReview } from "@/src/features/listing/types/listing";
 import { Avatar, Badge, Button, ButtonLink, Card, EmptyState, Skeleton, TrustBadge } from "@/src/ui";
+import { useSession } from "@/src/session/useSession";
 import { assetUrl, formatLocation, formatPrice, whatsAppUrl } from "./format";
 
 export function ListingScreen({ id }: { id: string }) {
@@ -30,6 +31,8 @@ export function ListingScreen({ id }: { id: string }) {
 
 function ListingView({ listing }: { listing: ListingDetails }) {
   const { lister } = listing;
+  const { user } = useSession();
+  const isOwner = Boolean(user && user.id === lister.userId);
   const days = formatAvailabilityDays(listing.availability);
   const reviews = listing.reviews ?? [];
 
@@ -41,6 +44,15 @@ function ListingView({ listing }: { listing: ListingDetails }) {
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to listings
       </Link>
+
+      {isOwner && (
+        <div className="mb-4 flex items-center justify-between gap-3 rounded-xl bg-wash px-4 py-3 text-sm">
+          <span className="font-medium">This is your listing.</span>
+          <ButtonLink href={`/me/listings/${listing.id}/edit`} variant="secondary" className="min-h-9 px-3 text-xs">
+            Edit
+          </ButtonLink>
+        </div>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10">
         <div className="min-w-0 space-y-6">

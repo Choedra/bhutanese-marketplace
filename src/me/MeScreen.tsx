@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, LogOut, UserRound } from "lucide-react";
+import { ChevronRight, LogOut, Store, UserRound } from "lucide-react";
 import Link from "next/link";
 import { RequireAuth } from "@/src/session/RequireAuth";
 import { useSession } from "@/src/session/useSession";
@@ -21,6 +21,9 @@ function MeHub() {
 
   const isAdmin = user.roles?.includes("ADMIN");
   const links = [
+    ...(user.accessType === "LISTER"
+      ? [{ href: "/me/listings", icon: Store, title: "My listings", body: "Edit, update photos and prices, or delete" }]
+      : []),
     { href: "/me/profile", icon: UserRound, title: "Profile and privacy", body: "Photo, bio and what others can see" },
   ];
 
