@@ -4,7 +4,8 @@ import type { ReactNode } from "react";
 import type { ListingSearchResult } from "@/src/features/listing/types/listing";
 import { SaveButton } from "@/src/favourites/SaveButton";
 import { Badge } from "@/src/ui";
-import { assetUrl, formatLocation, formatPrice } from "./format";
+import { CARD_SIZES, ListingPhoto } from "@/src/ui/ListingPhoto";
+import { formatLocation, formatPrice } from "./format";
 
 /** One listing in a grid: photo first, then price, title, place and rating. */
 export function ListingCard({ listing }: { listing: ListingSearchResult }) {
@@ -20,13 +21,10 @@ export function ListingCard({ listing }: { listing: ListingSearchResult }) {
       >
         <div className="relative aspect-[4/3] bg-wash">
           {image ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={assetUrl(image.imageUrl)}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            <ListingPhoto
+              src={image.imageUrl}
+              sizes={CARD_SIZES}
+              className="transition-transform duration-300 group-hover:scale-[1.03]"
             />
           ) : (
             <div className="grid h-full w-full place-items-center text-faint">

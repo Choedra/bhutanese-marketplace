@@ -6,7 +6,8 @@ import { useState } from "react";
 import { useDeleteListing } from "@/src/features/listing/hooks/useDeleteListing";
 import { useMyListings } from "@/src/features/listing/hooks/useMyListings";
 import type { Listing } from "@/src/features/listing/types/listing";
-import { assetUrl, formatLocation, formatPrice } from "@/src/market/format";
+import { formatLocation, formatPrice } from "@/src/market/format";
+import { ListingPhoto } from "@/src/ui/ListingPhoto";
 import { RequireAuth } from "@/src/session/RequireAuth";
 import { Alert, Badge, Button, ButtonLink, EmptyState, Sheet, Skeleton } from "@/src/ui";
 
@@ -95,8 +96,7 @@ function ListingRow({ listing, onDelete }: { listing: Listing; onDelete: () => v
     <div className="flex gap-3 rounded-[var(--radius-card)] border border-line bg-white p-3">
       <Link href={`/listing/${listing.id}`} className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-wash">
         {image ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={assetUrl(image.imageUrl)} alt="" className="h-full w-full object-cover" />
+          <ListingPhoto src={image.imageUrl} sizes="96px" />
         ) : (
           <span className="grid h-full w-full place-items-center text-faint">
             <ImageOff className="h-5 w-5" aria-hidden="true" />
