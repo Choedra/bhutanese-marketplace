@@ -188,3 +188,37 @@ export async function getReviews(page: number): Promise<Paged<AdminReview>> {
 }
 export const decideReview = (id: string, action: Decision, reason: string) =>
   call<unknown>(`/admin/reviews/${id}/approveOrReject`, "Could not save your decision.", send("POST", { action, reason }));
+
+// Dashboard analytics
+
+export interface VisitDay {
+  /** YYYY-MM-DD, UTC. */
+  date: string;
+  visits: number;
+  cumulative: number;
+}
+
+export interface VisitAnalytics {
+  timezone: string;
+  days: VisitDay[];
+  /** Visits ever recorded. */
+  total: number;
+  /** Visits within the requested days. */
+  periodTotal: number;
+}
+
+/** Unique visitors per day (one per browser per day), for the last `days` days (7 to 366). */
+export const getVisits = (days: number) =>
+  call<VisitAnalytics>(`/admin/website-visits?days=${days}`, "Could not load website visits.");
+
+export interface FeedbackAnalytics {
+  newThisWeek: number;
+  fromListersPercent: number;
+  fromBrowsingUsersPercent: number;
+  easyMicroFeedbackPercent30Days: number;
+  unresolvedCount: number;
+  recurringThemes: Array<{ themeKey: string; themeLabel: string; count: number }>;
+}
+
+export const getFeedbackAnalytics = () =>
+  call<FeedbackAnalytics>("/admin/feedback/dashboard", "Could not load feedback analytics.");

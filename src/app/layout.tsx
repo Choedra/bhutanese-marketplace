@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 import { RegisterServiceWorker } from "../ui/RegisterServiceWorker";
+import { VisitTracker } from "../analytics/VisitTracker";
 import { QueryProvider } from "../providers/query-provider";
 import "./globals.css";
 
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="min-h-full font-sans" suppressHydrationWarning>
         <QueryProvider>{children}</QueryProvider>
         <RegisterServiceWorker />
+        <VisitTracker />
       </body>
     </html>
   );

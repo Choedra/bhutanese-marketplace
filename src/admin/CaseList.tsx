@@ -1,7 +1,6 @@
 "use client";
 
 import { ChevronDown, Download, ImageOff, Inbox, SlidersHorizontal } from "lucide-react";
-import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { assetUrl } from "@/src/market/format";
@@ -77,7 +76,7 @@ const label = (status: string) => {
   return text.charAt(0).toUpperCase() + text.slice(1);
 };
 
-/** A phone-friendly list of cases of one kind, with status chips, date filters, export, and a review sheet. */
+/** Cases of one kind: cards on phones and a table from `md` up, with status chips, date filters, export, and a review sheet. */
 export function CaseList({ kind }: { kind: CaseKind }) {
   const config = KINDS[kind];
   const [status, setStatus] = useState(config.start);
@@ -158,7 +157,7 @@ export function CaseList({ kind }: { kind: CaseKind }) {
         <EmptyState icon={<Inbox className="h-6 w-6" aria-hidden="true" />} title="Nothing here" body="No cases match these filters." />
       ) : (
         <>
-          <ul className="space-y-3">
+          <ul className="space-y-3 md:hidden">
             {rows.map((row) => (
               <li key={row.id}>
                 <button
@@ -182,6 +181,43 @@ export function CaseList({ kind }: { kind: CaseKind }) {
               </li>
             ))}
           </ul>
+          <div className="hidden overflow-hidden rounded-[var(--radius-card)] border border-line bg-white md:block">
+            <table className="w-full text-sm">
+              <thead className="bg-wash/60">
+                <tr className="text-left text-xs text-faint">
+                  <th className="px-4 py-2.5 font-medium">Case</th>
+                  <th className="px-4 py-2.5 font-medium">Submitted</th>
+                  <th className="px-4 py-2.5 font-medium">Decided by</th>
+                  <th className="px-4 py-2.5 font-medium">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {rows.map((row) => (
+                  <tr
+                    key={row.id}
+                    className="cursor-pointer hover:bg-wash/60"
+                    onClick={() => {
+                      setNotice("");
+                      setOpenId(row.id);
+                    }}
+                  >
+                    <td className="max-w-md px-4 py-3">
+                      {/* The button makes each row reachable by keyboard; the row click is a bigger target. */}
+                      <button type="button" className="block text-left font-medium hover:underline">
+                        {config.title(row)}
+                      </button>
+                      {row.reason && <span className="mt-0.5 line-clamp-1 block text-muted">{row.reason}</span>}
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3 text-muted">{when(row.submittedAt)}</td>
+                    <td className="whitespace-nowrap px-4 py-3 text-muted">{row.moderator ?? "—"}</td>
+                    <td className="whitespace-nowrap px-4 py-3">
+                      <StatusBadge status={row.status} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <p className="text-center text-xs text-faint">
             {cases.data?.total} {cases.data?.total === 1 ? "case" : "cases"} · page {page} of {Math.max(1, cases.data?.totalPages ?? 1)}
           </p>
@@ -535,9 +571,6 @@ function ServiceDetails({ id }: { id: string }) {
           ))}
         </div>
       )}
-      <Link href={`/listing/${id}`} className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">
-        Open the listing page
-      </Link>
     </div>
   );
 }

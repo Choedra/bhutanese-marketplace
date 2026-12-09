@@ -62,7 +62,7 @@ export function Sheet({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-labelledby={titleId}>
-      <button type="button" tabIndex={-1} aria-label="Close" onClick={onClose} className="absolute inset-0 bg-ink/45 [animation:fade-in_200ms_both]" />
+      <button type="button" tabIndex={-1} aria-label="Close" onClick={onClose} className="absolute inset-0 bg-black/45 [animation:fade-in_200ms_both]" />
       <div ref={panel} className="relative max-h-[88dvh] w-full overflow-y-auto rounded-t-2xl bg-white px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3 shadow-[var(--shadow-sheet)] [animation:sheet-up_260ms_cubic-bezier(0.22,1,0.36,1)_both] sm:max-w-md sm:rounded-2xl sm:pb-6">
         <div aria-hidden="true" className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-line-strong sm:hidden" />
         <div className="mb-3 flex items-center justify-between">

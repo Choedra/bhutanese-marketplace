@@ -23,6 +23,10 @@
   --color-trust-ink: #0f766e; /* trust colour for text: 5.5:1 on white, passes AA */
   --color-trust-tint: #f0fdfa;
 
+  /* Single-series charts (admin dashboard). Passes the 3:1 contrast check on white. */
+  --color-chart: #257de0;
+  --color-chart-tint: #e8f1fc;
+  --color-sidebar: #ffffff;
   --color-danger: #dc2626;
   --color-danger-tint: #fef2f2;
 
@@ -110,4 +114,32 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/*
+ * Admin area dark theme (black). The admin shell carries `data-admin-theme="dark"` unless the
+ * admin picked light, and while it is on the page the colour tokens are swapped for the whole
+ * document (dialogs and the page behind included). `white` is swapped too, so white cards become
+ * dark cards and the light-on-dark pairs (`bg-primary text-white`) flip with everything else.
+ */
+:root:has([data-admin-theme="dark"]) {
+  color-scheme: dark;
+  --color-background: #0a0a0a;
+  --color-sidebar: #050505;
+  --color-surface: #161617;
+  --color-white: #161617;
+  --color-wash: #222224;
+  --color-line: #29292c;
+  --color-line-strong: #3f3f46;
+  --color-ink: #fafafa;
+  --color-primary: #fafafa;
+  --color-muted: #a1a1aa;
+  --color-faint: #8b8b94;
+  --color-trust: #2dd4bf;
+  --color-trust-ink: #5eead4;
+  --color-trust-tint: rgb(45 212 191 / 0.12);
+  --color-chart: #4f9cf0;
+  --color-chart-tint: rgb(79 156 240 / 0.16);
+  --color-danger: #f87171;
+  --color-danger-tint: rgb(248 113 113 / 0.12);
 }

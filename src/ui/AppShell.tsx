@@ -10,8 +10,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, type ReactNode } from "react";
 import { useSession } from "@/src/session/useSession";
 import { cn } from "./cn";
 import { Wordmark } from "./Wordmark";
@@ -92,6 +92,15 @@ function AuthActions({ signUpOnly }: { signUpOnly?: boolean }) {
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const tabs = useTabs();
+  const router = useRouter();
+  const { user, signedIn } = useSession();
+  // Admins only use the admin dashboard: any marketplace page sends them there.
+  const isAdmin = signedIn && Boolean(user?.roles?.includes("ADMIN"));
+  useEffect(() => {
+    if (isAdmin) router.replace("/admin");
+  }, [isAdmin, router]);
+
+  if (isAdmin) return null;
 
   return (
     <div className="min-h-dvh">
