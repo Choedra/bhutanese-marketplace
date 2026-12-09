@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { Search, Store } from "lucide-react";
+import { ShieldCheck, Store } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -101,8 +101,8 @@ export function SignupScreen() {
 
 function RoleStep({ onPick }: { onPick: (role: Role) => void }) {
   const options = [
-    { role: "BUYER" as const, icon: Search, title: "I am looking for help", body: "Find food, rides, tutoring and more." },
-    { role: "LISTER" as const, icon: Store, title: "I want to offer something", body: "List your service and get contacted on WhatsApp." },
+    { role: "LISTER" as const, icon: Store, title: "Sign up to list", body: "Offer your services and get contacted by buyers on WhatsApp." },
+    { role: "BUYER" as const, icon: ShieldCheck, title: "Sign up to vouch", body: "Find services, and vouch for listers you know and trust." },
   ];
   return (
     <div className="space-y-6">
@@ -202,7 +202,7 @@ function DetailsStep({
       <div className="space-y-1.5">
         <h1 className="text-3xl font-semibold tracking-tight">Create your account</h1>
         <p className="text-muted">
-          Joining as {role === "LISTER" ? "someone offering a service" : "someone looking for help"}.{" "}
+          Signing up to {role === "LISTER" ? "list" : "vouch"}.{" "}
           <button type="button" onClick={onChangeRole} className="font-medium text-ink underline underline-offset-4">
             Change
           </button>
