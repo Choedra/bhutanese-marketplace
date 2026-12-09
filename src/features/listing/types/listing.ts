@@ -82,9 +82,24 @@ export type SearchListingsParams = {
   /** State code, e.g. "VIC". */
   state?: string;
   q?: string;
+  sort?: ListingSort;
   page?: number;
   size?: number;
 };
+
+/** Search order. Newest is the default and is left out of the URL. */
+export type ListingSort = "newest" | "price_low" | "price_high" | "popular";
+
+export const LISTING_SORTS: Array<{ value: ListingSort; label: string }> = [
+  { value: "newest", label: "Newest" },
+  { value: "price_low", label: "Price: low to high" },
+  { value: "price_high", label: "Price: high to low" },
+  { value: "popular", label: "Most viewed" },
+];
+
+export function isListingSort(value: string | null | undefined): value is ListingSort {
+  return LISTING_SORTS.some((option) => option.value === value);
+}
 
 export type ListingsResponse = {
   listings: ListingSearchResult[];

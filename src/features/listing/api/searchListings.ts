@@ -22,6 +22,10 @@ export async function searchListings(
     searchParams.set("q", params.q);
   }
 
+  if (params.sort && params.sort !== "newest") {
+    searchParams.set("sort", params.sort);
+  }
+
   const res = await publicFetch(`/api/v1/listings/search?${searchParams.toString()}`, {
     method: "GET",
   });

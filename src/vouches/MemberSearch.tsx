@@ -4,7 +4,7 @@ import { Check, Clock, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { assetUrl } from "@/src/market/format";
-import { Alert, Avatar, Button, Field } from "@/src/ui";
+import { Alert, Avatar, Button, Field, toast } from "@/src/ui";
 import type { Member } from "./api";
 
 /**
@@ -17,6 +17,7 @@ export function MemberSearch({
   hint,
   actionLabel,
   doneLabel,
+  doneMessage,
   search,
   act,
   invalidate,
@@ -26,6 +27,8 @@ export function MemberSearch({
   hint: string;
   actionLabel: string;
   doneLabel: string;
+  /** The confirmation shown after acting on someone. */
+  doneMessage: (member: Member) => string;
   search: (query: string, signal?: AbortSignal) => Promise<Member[]>;
   act: (member: Member) => Promise<unknown>;
   invalidate: string[][];
@@ -51,6 +54,7 @@ export function MemberSearch({
     mutationFn: act,
     onSuccess: (_data, member) => {
       setSent((current) => [...current, member.userId]);
+      toast(doneMessage(member));
       invalidate.forEach((queryKey) => void client.invalidateQueries({ queryKey }));
     },
   });

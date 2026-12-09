@@ -14,7 +14,7 @@ import {
 } from "@/src/features/profile/api";
 import { assetUrl } from "@/src/market/format";
 import { RequireAuth } from "@/src/session/RequireAuth";
-import { Alert, Avatar, Button, Card, Field, Skeleton } from "@/src/ui";
+import { Alert, Avatar, Button, Card, Field, Skeleton, toast } from "@/src/ui";
 
 export function ProfileScreen() {
   return (
@@ -64,9 +64,13 @@ function ProfileForms({ profile }: { profile: Profile }) {
       saveProfile({ firstName: firstName.trim(), lastName: lastName.trim(), bio: bio.trim() || null, location: location.trim() || null }),
     onSuccess: update,
   });
-  const privacy = useMutation({ mutationFn: savePrivacy, onSuccess: update });
-  const upload = useMutation({ mutationFn: uploadPhoto, onSuccess: update });
-  const remove = useMutation({ mutationFn: removePhoto, onSuccess: update });
+  const withToast = (message: string) => (data: Profile) => {
+    update(data);
+    toast(message);
+  };
+  const privacy = useMutation({ mutationFn: savePrivacy, onSuccess: withToast("Privacy settings saved.") });
+  const upload = useMutation({ mutationFn: uploadPhoto, onSuccess: withToast("Profile photo updated.") });
+  const remove = useMutation({ mutationFn: removePhoto, onSuccess: withToast("Profile photo removed.") });
 
   function submit(event: FormEvent) {
     event.preventDefault();

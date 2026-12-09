@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMyListings } from "@/src/features/listing/hooks/useMyListings";
-import { Alert, Avatar, Button, Field, Sheet } from "@/src/ui";
+import { Alert, Avatar, Button, Field, Sheet, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/src/ui";
 import { markDone, searchBuyers, type Buyer } from "./api";
 
 /**
@@ -63,18 +63,18 @@ export function MarkDoneSheet({
             <label htmlFor="done-listing" className="mb-1.5 block text-sm font-medium">
               Which listing?
             </label>
-            <select
-              id="done-listing"
-              value={listingId}
-              onChange={(event) => setChosen(event.target.value)}
-              className="h-12 w-full rounded-xl border border-line-strong bg-white px-3 text-base outline-none focus:border-ink sm:text-sm"
-            >
-              {active.map((listing) => (
-                <option key={listing.id} value={listing.id}>
-                  {listing.listingTitle}
-                </option>
-              ))}
-            </select>
+            <Select value={listingId || undefined} onValueChange={setChosen}>
+              <SelectTrigger id="done-listing">
+                <SelectValue placeholder="Choose a listing" />
+              </SelectTrigger>
+              <SelectContent>
+                {active.map((listing) => (
+                  <SelectItem key={listing.id} value={listing.id}>
+                    {listing.listingTitle}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         )}
         {listingId && (

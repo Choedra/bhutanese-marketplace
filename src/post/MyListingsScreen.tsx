@@ -9,7 +9,7 @@ import type { Listing } from "@/src/features/listing/types/listing";
 import { formatLocation, formatPrice } from "@/src/market/format";
 import { ListingPhoto } from "@/src/ui/ListingPhoto";
 import { RequireAuth } from "@/src/session/RequireAuth";
-import { Alert, Badge, Button, ButtonLink, EmptyState, Sheet, Skeleton } from "@/src/ui";
+import { Alert, Badge, Button, ButtonLink, EmptyState, Sheet, Skeleton, toast } from "@/src/ui";
 
 export function MyListingsScreen() {
   return (
@@ -76,7 +76,12 @@ function MyListings() {
               disabled={remove.isPending}
               onClick={() => {
                 if (!toDelete) return;
-                remove.mutate(toDelete.id, { onSuccess: () => setToDelete(null) });
+                remove.mutate(toDelete.id, {
+                  onSuccess: () => {
+                    setToDelete(null);
+                    toast("Listing deleted.");
+                  },
+                });
               }}
             >
               {remove.isPending ? "Deleting" : "Delete"}

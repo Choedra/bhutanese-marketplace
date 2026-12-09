@@ -8,7 +8,7 @@ import { useLogin } from "@/src/features/auth/hooks/useLogin";
 import { useAuthStore } from "@/src/features/auth/store/authStore";
 import { useVouchRecoveryStore } from "@/src/features/auth/store/vouchRecoveryStore";
 import { safeNext, useSession } from "@/src/session/useSession";
-import { Alert, Button, Field, PasswordField } from "@/src/ui";
+import { Alert, Button, Field, PasswordField, toast } from "@/src/ui";
 import { VerifyStep } from "./VerifyStep";
 
 export function LoginScreen() {
@@ -67,6 +67,8 @@ export function LoginScreen() {
           }
           useVouchRecoveryStore.getState().clear();
           useAuthStore.getState().setSession(response.tokens);
+          const first = response.tokens.user?.firstName;
+          toast(first ? `Welcome back, ${first}.` : "Signed in.");
           router.replace(next);
         },
         onError: (error) => {

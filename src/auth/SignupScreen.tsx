@@ -12,7 +12,7 @@ import { useSignup } from "@/src/features/auth/hooks/useSignUp";
 import { accountDetailsSchema } from "@/src/features/auth/schemas/accountDetailsSchema";
 import { useAuthStore } from "@/src/features/auth/store/authStore";
 import { useVouchRecoveryStore } from "@/src/features/auth/store/vouchRecoveryStore";
-import { Alert, Button, Field, PasswordField, Stepper } from "@/src/ui";
+import { Alert, Button, Field, PasswordField, Stepper, toast } from "@/src/ui";
 import { VerifyStep } from "./VerifyStep";
 import { VouchStep } from "./VouchStep";
 
@@ -280,6 +280,7 @@ function FinishStep({
       useVouchRecoveryStore.getState().clear();
       useAuthStore.getState().setSession(response.tokens);
       onPasswordUsed();
+      toast("Welcome to Bhutanese Marketplace.");
       router.replace("/");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to sign in. Please try again.");

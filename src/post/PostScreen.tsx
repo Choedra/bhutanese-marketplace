@@ -11,7 +11,7 @@ import { useMyRestrictions } from "@/src/features/lister-restrictions/hooks/useM
 import { AVAILABILITY_DAYS, formatAvailabilityDays, type AvailabilityDay } from "@/src/features/listing/utils/availability";
 import { RequireAuth } from "@/src/session/RequireAuth";
 import { useSession } from "@/src/session/useSession";
-import { Alert, Button, ButtonLink, Chip, Field, Skeleton, Stepper } from "@/src/ui";
+import { Alert, Button, ButtonLink, Chip, Field, Skeleton, Stepper, toast, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/src/ui";
 import { AvailabilityPicker } from "./AvailabilityPicker";
 import { PhotoPicker } from "./PhotoPicker";
 import { PricingFields, type PricingType } from "./PricingFields";
@@ -230,6 +230,7 @@ function PostForm() {
           void queryClient.invalidateQueries({ queryKey: ["market"] });
           void queryClient.invalidateQueries({ queryKey: ["listings"] });
           void queryClient.invalidateQueries({ queryKey: ["my-listings"] });
+          toast("Your listing is live.");
           router.replace(`/listing/${created.id}`);
         },
         onError: (error) => setServerError(error.message || "Could not publish your listing. Please try again."),
@@ -332,20 +333,18 @@ function PostForm() {
                 <label htmlFor="state" className="text-sm font-medium">
                   State
                 </label>
-                <select
-                  id="state"
-                  value={draft.state}
-                  onChange={(e) => set("state", e.target.value)}
-                  aria-invalid={errors.state ? true : undefined}
-                  className="h-12 w-full rounded-xl border border-line-strong bg-white px-3 text-base outline-none focus:border-ink sm:text-sm"
-                >
-                  <option value="">Choose</option>
-                  {LISTING_STATES.map((s) => (
-                    <option key={s.code} value={s.code}>
-                      {s.code}
-                    </option>
-                  ))}
-                </select>
+                <Select value={draft.state || undefined} onValueChange={(value) => set("state", value)}>
+                  <SelectTrigger id="state" aria-invalid={errors.state ? true : undefined}>
+                    <SelectValue placeholder="Choose" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {LISTING_STATES.map((s) => (
+                      <SelectItem key={s.code} value={s.code}>
+                        {s.code}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
                 {errors.state && (
                   <p role="alert" className="text-xs font-medium text-danger">
                     {errors.state}

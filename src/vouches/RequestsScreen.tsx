@@ -7,7 +7,7 @@ import { VoucherTermsNotice } from "@/src/legal/VoucherTermsNotice";
 import { assetUrl } from "@/src/market/format";
 import { RequireAuth } from "@/src/session/RequireAuth";
 import { useSession } from "@/src/session/useSession";
-import { Alert, Avatar, Badge, Button, EmptyState } from "@/src/ui";
+import { Alert, Avatar, Badge, Button, EmptyState, toast } from "@/src/ui";
 import {
   getIncomingRequests,
   getSentRequests,
@@ -58,6 +58,7 @@ function BuyerRequests() {
           hint="Only vouch for people you know and trust."
           actionLabel="Vouch"
           doneLabel="Vouched"
+          doneMessage={(member) => `You now vouch for ${member.name}.`}
           search={searchListers}
           act={(member) => offerVouch(member.userId)}
           invalidate={[["given-vouches"]]}
@@ -74,7 +75,8 @@ function Incoming() {
   const query = useQuery({ queryKey: ["incoming-vouch-requests"], queryFn: getIncomingRequests });
   const respond = useMutation({
     mutationFn: ({ id, accept }: { id: string; accept: boolean }) => respondToRequest(user?.id ?? "", id, accept),
-    onSuccess: () => {
+    onSuccess: (_data, { accept }) => {
+      toast(accept ? "Vouch sent. Thank you for vouching." : "Request declined.");
       void client.invalidateQueries({ queryKey: ["incoming-vouch-requests"] });
       void client.invalidateQueries({ queryKey: ["given-vouches"] });
     },
@@ -142,6 +144,7 @@ function ListerRequests() {
           hint="They get your request and can accept or decline."
           actionLabel="Ask"
           doneLabel="Requested"
+          doneMessage={(member) => `Vouch request sent to ${member.name}.`}
           search={searchMembers}
           act={(member) => requestVouch(member.userId, "Hi! Would you vouch for me on Bhutanese Marketplace?")}
           invalidate={[["sent-vouch-requests"]]}

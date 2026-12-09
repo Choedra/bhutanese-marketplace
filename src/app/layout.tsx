@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 import { RegisterServiceWorker } from "../ui/RegisterServiceWorker";
 import { VisitTracker } from "../analytics/VisitTracker";
+import { Toaster } from "../ui/Toast";
 import { QueryProvider } from "../providers/query-provider";
 import "./globals.css";
 
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <QueryProvider>{children}</QueryProvider>
         <RegisterServiceWorker />
         <VisitTracker />
+        <Toaster />
       </body>
     </html>
   );

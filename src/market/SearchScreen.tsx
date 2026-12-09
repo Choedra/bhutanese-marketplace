@@ -1,6 +1,6 @@
 "use client";
 
-import { SearchX, SlidersHorizontal } from "lucide-react";
+import { ArrowUpDown, SearchX, SlidersHorizontal } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import {
@@ -9,7 +9,8 @@ import {
   isListingCategory,
   isListingState,
 } from "@/src/features/listing/constants/categories";
-import { Button, ButtonLink, Chip, ChipRow, EmptyState, Sheet } from "@/src/ui";
+import { isListingSort, LISTING_SORTS } from "@/src/features/listing/types/listing";
+import { Button, ButtonLink, Chip, ChipRow, EmptyState, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Sheet } from "@/src/ui";
 import { ListingCard, ListingGrid, ListingGridSkeleton } from "./ListingCard";
 import { SearchBar } from "./SearchBar";
 import { useInfiniteListings } from "./useInfiniteListings";
@@ -25,6 +26,8 @@ export function SearchScreen() {
   const stateParam = params.get("state");
   const category = isListingCategory(categoryParam) ? categoryParam : undefined;
   const state = isListingState(stateParam) ? stateParam : undefined;
+  const sortParam = params.get("sort");
+  const sort = isListingSort(sortParam) ? sortParam : "newest";
 
   const [sheetOpen, setSheetOpen] = useState(false);
 
@@ -38,7 +41,7 @@ export function SearchScreen() {
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   }
 
-  const query = useInfiniteListings({ q: q || undefined, category, state });
+  const query = useInfiniteListings({ q: q || undefined, category, state, sort });
   const listings = query.data?.pages.flatMap((page) => page.listings) ?? [];
   const total = query.data?.pages[0]?.totalElements ?? 0;
   const activeFilters = Number(Boolean(category)) + Number(Boolean(state));
@@ -69,10 +72,25 @@ export function SearchScreen() {
         </div>
       </div>
 
-      <p className="text-sm text-muted" aria-live="polite">
-        {query.isLoading ? "Loading" : `${total} ${total === 1 ? "listing" : "listings"}`}
-        {state ? ` in ${state}` : ""}
-      </p>
+      <div className="flex items-center justify-between gap-3">
+        <p className="whitespace-nowrap text-sm text-muted" aria-live="polite">
+          {query.isLoading ? "Loading" : `${total} ${total === 1 ? "listing" : "listings"}`}
+          {state ? ` in ${state}` : ""}
+        </p>
+        <Select value={sort} onValueChange={(value) => update({ sort: value === "newest" ? undefined : value })}>
+          <SelectTrigger size="sm" aria-label="Sort listings">
+            <ArrowUpDown className="h-3.5 w-3.5 shrink-0 text-muted" aria-hidden="true" />
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent align="end">
+            {LISTING_SORTS.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
 
       {query.isLoading ? (
         <ListingGridSkeleton />
@@ -116,21 +134,24 @@ export function SearchScreen() {
 
       <Sheet open={sheetOpen} onClose={() => setSheetOpen(false)} title="Filters">
         <div className="space-y-5">
-          <label className="block space-y-1.5">
-            <span className="text-sm font-medium">State</span>
-            <select
-              value={state ?? ""}
-              onChange={(event) => update({ state: event.target.value || undefined })}
-              className="h-12 w-full rounded-xl border border-line-strong bg-white px-3 text-base outline-none focus:border-ink sm:text-sm"
-            >
-              <option value="">All states</option>
-              {LISTING_STATES.map((s) => (
-                <option key={s.code} value={s.code}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="space-y-1.5">
+            <label htmlFor="filter-state" className="block text-sm font-medium">
+              State
+            </label>
+            <Select value={state ?? "all"} onValueChange={(value) => update({ state: value === "all" ? undefined : value })}>
+              <SelectTrigger id="filter-state">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All states</SelectItem>
+                {LISTING_STATES.map((s) => (
+                  <SelectItem key={s.code} value={s.code}>
+                    {s.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
           <div className="flex gap-2">
             <Button
               variant="secondary"

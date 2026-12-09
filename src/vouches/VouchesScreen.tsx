@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { assetUrl } from "@/src/market/format";
 import { RequireAuth } from "@/src/session/RequireAuth";
 import { useSession } from "@/src/session/useSession";
-import { Alert, Avatar, Badge, Button, EmptyState, Sheet, Skeleton } from "@/src/ui";
+import { Alert, Avatar, Badge, Button, EmptyState, Sheet, Skeleton, toast } from "@/src/ui";
 import { getGivenVouches, getReceivedVouches, withdrawVouch, type GivenVouch } from "./api";
 
 export const date = (value: string) => new Date(value).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
@@ -85,6 +85,7 @@ function Given() {
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: ["given-vouches"] });
       setTarget(null);
+      toast("Vouch withdrawn.");
     },
   });
 

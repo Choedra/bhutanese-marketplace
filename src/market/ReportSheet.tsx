@@ -3,7 +3,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { reportScam } from "@/src/features/listing/api/reportScam";
-import { Alert, Button, Sheet } from "@/src/ui";
+import { Alert, Button, Sheet, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/src/ui";
 
 const REASONS = [
   { value: "SCAM", label: "Scam or fraud" },
@@ -55,22 +55,18 @@ export function ReportSheet({
           <label htmlFor="report-reason" className="mb-1.5 block text-sm font-medium">
             Reason
           </label>
-          <select
-            id="report-reason"
-            value={reason}
-            required
-            onChange={(event) => setReason(event.target.value)}
-            className="h-12 w-full rounded-xl border border-line-strong bg-white px-3 text-base outline-none focus:border-ink sm:text-sm"
-          >
-            <option value="" disabled>
-              Choose a reason
-            </option>
-            {REASONS.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.label}
-              </option>
-            ))}
-          </select>
+          <Select value={reason || undefined} onValueChange={setReason} required>
+            <SelectTrigger id="report-reason">
+              <SelectValue placeholder="Choose a reason" />
+            </SelectTrigger>
+            <SelectContent>
+              {REASONS.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
         <div>
           <label htmlFor="report-details" className="mb-1.5 flex justify-between text-sm font-medium">

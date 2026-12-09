@@ -3,7 +3,7 @@
 import { Inbox } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Alert, Badge, Button, Chip, ChipRow, EmptyState, Sheet, Skeleton } from "@/src/ui";
+import { Alert, Badge, Button, Chip, ChipRow, EmptyState, Sheet, Skeleton, toast } from "@/src/ui";
 import { Pager } from "@/src/vouches/VouchesScreen";
 import type { Decision, Paged } from "./api";
 
@@ -64,7 +64,8 @@ export function Queue<T>({ queryKey, filters, load, id, open, render, decide, em
   const query = useQuery({ queryKey: ["admin", queryKey, filter, page], queryFn: () => load(filter, page) });
   const save = useMutation({
     mutationFn: ({ item, action }: { item: T; action: Decision }) => decide(item, action, reason.trim()),
-    onSuccess: () => {
+    onSuccess: (_data, { action }) => {
+      toast(action === "APPROVE" ? "Approved." : "Rejected.");
       void client.invalidateQueries({ queryKey: ["admin"] });
       void client.invalidateQueries({ queryKey: ["admin-overview"] });
       setTarget(null);

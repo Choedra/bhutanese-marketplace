@@ -34,7 +34,8 @@ export function Sheet({
     (focusable().find((el) => !el.hasAttribute("data-sheet-close")) ?? focusable()[0])?.focus();
 
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") return close.current();
+      // A dropdown inside the sheet handles its own Escape (and marks it handled).
+      if (event.key === "Escape") return event.defaultPrevented ? undefined : close.current();
       if (event.key !== "Tab") return;
       const items = focusable();
       if (items.length === 0) return;

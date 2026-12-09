@@ -11,7 +11,7 @@ import type { ListingDetails } from "@/src/features/listing/types/listing";
 import { AVAILABILITY_DAYS, availabilityDays, type AvailabilityDay } from "@/src/features/listing/utils/availability";
 import { RequireAuth } from "@/src/session/RequireAuth";
 import { useSession } from "@/src/session/useSession";
-import { Alert, Button, ButtonLink, EmptyState, Field, Skeleton } from "@/src/ui";
+import { Alert, Button, ButtonLink, EmptyState, Field, Skeleton, toast } from "@/src/ui";
 import { AvailabilityPicker } from "./AvailabilityPicker";
 import { PhotoPicker } from "./PhotoPicker";
 import { PricingFields, type PricingType } from "./PricingFields";
@@ -86,6 +86,7 @@ function EditForm({ listing }: { listing: ListingDetails }) {
         onSuccess: () => {
           void queryClient.invalidateQueries({ queryKey: ["market"] });
           void queryClient.invalidateQueries({ queryKey: ["listings"] });
+          toast("Changes saved.");
           router.replace(`/listing/${listing.id}`);
         },
         onError: (error) => setServerError(error.message || "Could not save your changes."),
