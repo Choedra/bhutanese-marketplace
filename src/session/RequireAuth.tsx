@@ -5,14 +5,14 @@ import { useEffect, type ReactNode } from "react";
 import { Skeleton } from "@/src/ui";
 import { useSession } from "./useSession";
 
-/** Sends signed-out visitors to /login and brings them back here afterwards. */
+/** Sends signed-out visitors to /sign-in and brings them back here afterwards. */
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { ready, signedIn } = useSession();
   const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
-    if (ready && !signedIn) router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+    if (ready && !signedIn) router.replace(`/sign-in?next=${encodeURIComponent(pathname)}`);
   }, [ready, signedIn, router, pathname]);
 
   if (!ready || !signedIn) {

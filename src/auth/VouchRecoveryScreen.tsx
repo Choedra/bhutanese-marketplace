@@ -64,7 +64,7 @@ export function VouchRecoveryScreen() {
   useEffect(() => {
     if (!session || !count.data?.requirementMet || count.data.userId !== session.user.id) return;
     complete();
-    router.replace("/login");
+    router.replace("/sign-in");
   }, [session, count.data, complete, router]);
 
   const request = useMutation({
@@ -92,7 +92,7 @@ export function VouchRecoveryScreen() {
       <div className="space-y-4">
         <h1 className="text-3xl font-semibold tracking-tight">Recovery session ended</h1>
         {error ? <Alert tone="error">{error}</Alert> : <Alert>Sign in to start getting your vouches back.</Alert>}
-        <Link href="/login" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+        <Link href="/sign-in" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
           Back to sign in
         </Link>
       </div>
@@ -125,8 +125,10 @@ export function VouchRecoveryScreen() {
 
       {count.data?.appealRequired && (
         <Alert tone="error">
-          Your sign-in is restricted until an admin approves a vouch appeal. Vouch appeals are not in this version of
-          the site yet.
+          Your sign-in is restricted until an admin approves a vouch appeal.{" "}
+          <Link href="/vouch-appeal" className="font-medium underline underline-offset-4">
+            Send your appeal
+          </Link>
         </Alert>
       )}
       {count.error && <Alert tone="error">{count.error.message}</Alert>}
@@ -199,7 +201,7 @@ export function VouchRecoveryScreen() {
 
       <p className="text-center text-sm text-muted">
         This page updates by itself when vouches arrive.{" "}
-        <Link href="/login" onClick={() => clear()} className="font-semibold text-ink underline underline-offset-4">
+        <Link href="/sign-in" onClick={() => clear()} className="font-semibold text-ink underline underline-offset-4">
           Back to sign in
         </Link>
       </p>

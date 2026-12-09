@@ -42,7 +42,7 @@ export function SaveButton({
   function onClick() {
     if (!ready) return;
     if (!signedIn) {
-      router.push(`/login?next=${encodeURIComponent(pathname)}`);
+      router.push(`/sign-in?next=${encodeURIComponent(pathname)}`);
       return;
     }
     if (!isSaved) setPops((n) => n + 1);

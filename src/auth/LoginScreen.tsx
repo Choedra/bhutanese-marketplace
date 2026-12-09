@@ -166,7 +166,7 @@ export function LoginScreen() {
 
       <p className="text-center text-sm text-muted">
         New here?{" "}
-        <Link href="/signup" className="font-semibold text-ink underline underline-offset-4">
+        <Link href="/sign-up" className="font-semibold text-ink underline underline-offset-4">
           Create an account
         </Link>
       </p>

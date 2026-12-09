@@ -34,7 +34,7 @@ const MEMBER_TABS: Tab[] = [
 const VISITOR_TABS: Tab[] = [
   HOME,
   SEARCH,
-  { href: "/login", label: "Sign in", icon: LogIn },
+  { href: "/sign-in", label: "Sign in", icon: LogIn },
 ];
 
 /**
@@ -49,8 +49,8 @@ function useTabs(): Tab[] {
 
 /** Sign in brings visitors back to the page they were on. */
 function linkFor(tab: Tab, pathname: string) {
-  if (tab.href !== "/login" || pathname === "/" || pathname === "/login") return tab.href;
-  return `/login?next=${encodeURIComponent(pathname)}`;
+  if (tab.href !== "/sign-in" || pathname === "/" || pathname === "/sign-in") return tab.href;
+  return `/sign-in?next=${encodeURIComponent(pathname)}`;
 }
 
 function isActive(pathname: string, href: string) {
@@ -69,14 +69,14 @@ function AuthActions({ signUpOnly }: { signUpOnly?: boolean }) {
     <div className="flex items-center gap-1">
       {!signUpOnly && (
         <Link
-          href="/login"
+          href="/sign-in"
           className="inline-flex min-h-10 items-center whitespace-nowrap rounded-lg px-2.5 text-sm font-medium text-muted hover:bg-wash hover:text-ink"
         >
           Sign in
         </Link>
       )}
       <Link
-        href="/signup"
+        href="/sign-up"
         className="inline-flex min-h-10 items-center whitespace-nowrap rounded-lg border border-line-strong bg-white px-3 text-sm font-medium hover:bg-wash"
       >
         Sign up
@@ -131,7 +131,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <nav aria-label="Main" className="ml-auto flex items-center gap-1">
             {tabs
               // Desktop visitors already have Sign in beside Sign up.
-              .filter((tab) => tab.href !== "/login")
+              .filter((tab) => tab.href !== "/sign-in")
               .map((tab) => {
                 const active = isActive(pathname, tab.href);
                 return (

@@ -130,7 +130,7 @@ function RoleStep({ onPick }: { onPick: (role: Role) => void }) {
       </div>
       <p className="text-center text-sm text-muted">
         Already a member?{" "}
-        <Link href="/login" className="font-semibold text-ink underline underline-offset-4">
+        <Link href="/sign-in" className="font-semibold text-ink underline underline-offset-4">
           Sign in
         </Link>
       </p>

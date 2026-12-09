@@ -17,7 +17,7 @@ export function useSession() {
     clearSession();
     queryClient.clear();
     // A full page load, not router.replace: pages that require sign-in would otherwise
-    // redirect to /login the moment the session clears, and win the race to home.
+    // redirect to /sign-in the moment the session clears, and win the race to home.
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign("/");
   }

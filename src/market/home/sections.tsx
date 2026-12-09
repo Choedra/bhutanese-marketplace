@@ -130,7 +130,7 @@ export function CtaBanner() {
         Cooking, tutoring, driving or tax help. List it for free and reach the community near you.
       </p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
-        <ButtonLink href="/signup?role=LISTER" variant="secondary" size="lg" className="border-transparent">
+        <ButtonLink href="/sign-up?role=LISTER" variant="secondary" size="lg" className="border-transparent">
           Sign up to List
         </ButtonLink>
         <ButtonLink href="/search" size="lg" className="border border-white/30 hover:bg-white/10">
@@ -190,9 +190,9 @@ const FOOTER_COLUMNS = [
   {
     title: "Bhutanese Marketplace",
     links: [
-      { label: "Sign up to List", href: "/signup?role=LISTER" },
-      { label: "Sign up to Vouch", href: "/signup?role=BUYER" },
-      { label: "Sign in", href: "/login" },
+      { label: "Sign up to List", href: "/sign-up?role=LISTER" },
+      { label: "Sign up to Vouch", href: "/sign-up?role=BUYER" },
+      { label: "Sign in", href: "/sign-in" },
     ],
   },
 ];

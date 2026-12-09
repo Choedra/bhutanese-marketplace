@@ -276,7 +276,7 @@ function ReportLink({ listing, isOwner }: { listing: ListingDetails; isOwner: bo
   }
   if (!signedIn) {
     return (
-      <Link href={`/login?next=${encodeURIComponent(`/listing/${listing.id}`)}`} className={className}>
+      <Link href={`/sign-in?next=${encodeURIComponent(`/listing/${listing.id}`)}`} className={className}>
         <Flag className="h-4 w-4" aria-hidden="true" /> Report scam or suspicious activity
       </Link>
     );
@@ -508,7 +508,7 @@ function ContactActions({ listing, stacked }: { listing: ListingDetails; stacked
   const recordsContact = user?.accessType === "BUYER" && user.id !== listing.lister.userId;
   const whatsapp = origin ? whatsAppUrl(listing, origin) : null;
   // Contact details are for members: signed-out visitors go to sign in, then come back here.
-  const signIn = `/login?next=${encodeURIComponent(`/listing/${listing.id}`)}`;
+  const signIn = `/sign-in?next=${encodeURIComponent(`/listing/${listing.id}`)}`;
 
   async function share() {
     const url = `${window.location.origin}/listing/${listing.id}`;

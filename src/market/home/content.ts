@@ -57,7 +57,7 @@ export const GUIDES: Record<Guide, { label: string; steps: Step[]; cta: { label:
         text: "Add photos, your price and availability. People contact you directly.",
       },
     ],
-    cta: { label: "Sign up to List", href: "/signup?role=LISTER" },
+    cta: { label: "Sign up to List", href: "/sign-up?role=LISTER" },
   },
 };
 
