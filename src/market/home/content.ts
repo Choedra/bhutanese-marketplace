@@ -67,6 +67,8 @@ export type FaqItem = {
   a: string[];
   /** Optional numbered list shown after the paragraphs. */
   steps?: string[];
+  /** Optional link shown at the end. */
+  link?: { label: string; href: string };
 };
 
 export const FAQS: FaqItem[] = [
@@ -114,6 +116,17 @@ export const FAQS: FaqItem[] = [
       "Open the service listing you’re interested in and click Message on WhatsApp. If you’re new to Bhutanese Marketplace, you’ll be prompted to create an account. If you already have an account, sign in to message the lister directly on WhatsApp.",
       "You can also sign in and browse services using your User Account.",
     ],
+  },
+  {
+    q: "Can I use Bhutanese Marketplace like an app on my phone?",
+    a: [
+      "Yes. Add it to your phone’s home screen and it opens like an app, with its own icon and without the browser’s address bar. It’s free and there’s nothing to download from an app store.",
+    ],
+    steps: [
+      "iPhone: open the site in Safari, tap Share, then Add to Home Screen.",
+      "Android: open the site in Chrome, tap the ⋮ menu, then Add to Home screen or Install app.",
+    ],
+    link: { label: "See the full steps", href: "/app" },
   },
   {
     q: "What if something goes wrong?",

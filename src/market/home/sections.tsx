@@ -169,6 +169,11 @@ export function Faq() {
                     ))}
                   </ol>
                 )}
+                {item.link && (
+                  <Link href={item.link.href} className="inline-flex font-medium text-ink underline underline-offset-2">
+                    {item.link.label}
+                  </Link>
+                )}
               </div>
             </details>
           ))}
@@ -193,6 +198,7 @@ const FOOTER_COLUMNS = [
       { label: "Sign up to List", href: "/sign-up?role=LISTER" },
       { label: "Sign up to Vouch", href: "/sign-up?role=BUYER" },
       { label: "Sign in", href: "/sign-in" },
+      { label: "Get the app", href: "/app" },
     ],
   },
 ];

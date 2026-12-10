@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart3, ClipboardList, ShieldHalf, ChevronRight, History, LogOut, MessageSquare, ShieldAlert, ShieldCheck, Store, UserRound } from "lucide-react";
+import { BarChart3, Smartphone, ClipboardList, ShieldHalf, ChevronRight, History, LogOut, MessageSquare, ShieldAlert, ShieldCheck, Store, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useMyRestrictions } from "@/src/features/lister-restrictions/hooks/useMyRestrictions";
 import { RequireAuth } from "@/src/session/RequireAuth";
@@ -34,6 +34,7 @@ function MeHub() {
       : []),
     { href: "/me/feedback", icon: MessageSquare, title: "Send feedback", body: "Report a problem or share an idea" },
     { href: "/me/profile", icon: UserRound, title: "Profile and privacy", body: "Photo, bio and what others can see" },
+    { href: "/app", icon: Smartphone, title: "Get the app", body: "Add Bhutanese Marketplace to your home screen" },
   ];
 
   return (
