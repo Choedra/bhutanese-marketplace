@@ -102,7 +102,7 @@ export function SignupScreen() {
 function RoleStep({ onPick }: { onPick: (role: Role) => void }) {
   const options = [
     { role: "LISTER" as const, icon: Store, title: "Sign up to list", body: "Offer your services and get contacted by buyers on WhatsApp." },
-    { role: "BUYER" as const, icon: ShieldCheck, title: "Sign up to vouch", body: "Find services, and vouch for listers you know and trust." },
+    { role: "BUYER" as const, icon: ShieldCheck, title: "Sign up to browse/vouch", body: "Find services, and vouch for listers you know and trust." },
   ];
   return (
     <div className="space-y-6">
