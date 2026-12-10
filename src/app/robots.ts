@@ -8,7 +8,8 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
       // Signed-in and one-off pages: nothing useful for search results.
-      disallow: ["/api/", "/admin", "/me", "/post", "/saved", "/reset", "/vouch-appeal", "/vouch-recovery", "/offline"],
+      // /api/ stays crawlable: pages load their listings from it, and Google must see them.
+      disallow: ["/admin", "/me", "/post", "/saved", "/reset", "/vouch-appeal", "/vouch-recovery", "/offline"],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,
