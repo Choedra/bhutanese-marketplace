@@ -17,6 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {
       title,
       description,
+      alternates: { canonical: `/listing/${id}` },
       openGraph: { title: `${title} | Bhutanese Marketplace`, description, type: "website", images: ogImage ? [{ url: ogImage }] : undefined },
       twitter: { card: ogImage ? "summary_large_image" : "summary", title, description, images: ogImage ? [ogImage] : undefined },
     };

@@ -4,6 +4,7 @@ import { RegisterServiceWorker } from "../ui/RegisterServiceWorker";
 import { VisitTracker } from "../analytics/VisitTracker";
 import { Toaster } from "../ui/Toast";
 import { QueryProvider } from "../providers/query-provider";
+import { SITE_URL } from "@/src/lib/siteUrl";
 import "./globals.css";
 
 const geist = Geist({
@@ -13,7 +14,7 @@ const geist = Geist({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3001"),
+  metadataBase: new URL(SITE_URL),
   applicationName: "Bhutanese Marketplace",
   appleWebApp: { capable: true, title: "Marketplace", statusBarStyle: "default" },
   title: {
