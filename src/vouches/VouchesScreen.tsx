@@ -1,13 +1,13 @@
 "use client";
 
-import { HandHeart, ShieldCheck } from "lucide-react";
-import { useState } from "react";
+import { HandHeart, Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { assetUrl } from "@/src/market/format";
 import { RequireAuth } from "@/src/session/RequireAuth";
 import { useSession } from "@/src/session/useSession";
 import { Alert, Avatar, Badge, Button, EmptyState, Sheet, Skeleton, toast } from "@/src/ui";
-import { getGivenVouches, getReceivedVouches, withdrawVouch, type GivenVouch } from "./api";
+import { getGivenVouches, getReceivedVouches, getVoucherProfile, withdrawVouch, type GivenVouch, type ReceivedVouch, type VoucherProfile } from "./api";
 
 export const date = (value: string) => new Date(value).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
 
@@ -38,6 +38,7 @@ function Vouches() {
 
 function Received() {
   const [page, setPage] = useState(1);
+  const [selected, setSelected] = useState<ReceivedVouch | null>(null);
   const query = useQuery({ queryKey: ["received-vouches", page], queryFn: () => getReceivedVouches(page) });
 
   if (query.isLoading) return <ListSkeleton />;
@@ -67,11 +68,90 @@ function Received() {
                 {date(vouch.vouchedAt)}
               </p>
             </div>
+            <Button variant="secondary" className="min-h-9 px-3 text-sm" onClick={() => setSelected(vouch)}>
+              Profile
+            </Button>
           </li>
         ))}
       </ul>
       <Pager page={page} onPage={setPage} hasNext={Boolean(query.data?.hasNext)} />
+      <Sheet open={Boolean(selected)} onClose={() => setSelected(null)} title="Member profile">
+        {selected && <VoucherDetails vouch={selected} />}
+      </Sheet>
     </>
+  );
+}
+
+function VoucherDetails({ vouch }: { vouch: ReceivedVouch }) {
+  const profile = useQuery({
+    queryKey: ["voucher-profile", vouch.member.userId],
+    queryFn: () => getVoucherProfile(vouch.member.userId),
+    // Contact visibility can change at any time, so always ask again.
+    staleTime: 0,
+    gcTime: 0,
+  });
+  return <VoucherProfileView vouch={vouch} p={profile.data} loading={profile.isLoading} error={profile.error} />;
+}
+
+function VoucherProfileView({ vouch, p, loading, error }: { vouch: ReceivedVouch; p?: VoucherProfile; loading: boolean; error: Error | null }) {
+  const name = p?.name ?? vouch.member.name;
+  const location = p ? p.location : vouch.member.location;
+  return (
+    <div className="space-y-5">
+      <div className="flex items-center gap-3.5">
+        <Avatar name={name} src={assetUrl(p?.profileImageUrl ?? vouch.member.profileImageUrl)} className="h-14 w-14 text-base" />
+        <div className="min-w-0">
+          <p className="truncate text-lg font-semibold">{name}</p>
+          {location && (
+            <p className="mt-0.5 flex items-center gap-1 text-sm text-muted">
+              <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="truncate">{location}</span>
+            </p>
+          )}
+          <p className="mt-0.5 text-xs text-muted">Vouched for you on {date(vouch.vouchedAt)}</p>
+        </div>
+      </div>
+      {loading ? (
+        <div className="space-y-2" aria-busy="true">
+          <Skeleton className="h-12 w-full" />
+          <Skeleton className="h-12 w-full" />
+        </div>
+      ) : p ? (
+        <>
+          {p.bio && <p className="whitespace-pre-wrap break-words text-sm leading-6 text-muted">{p.bio}</p>}
+          <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line">
+            <Contact icon={<Mail className="h-4 w-4" aria-hidden="true" />} label="Email" value={p.email} href={p.email ? `mailto:${p.email}` : null} />
+            <Contact icon={<Phone className="h-4 w-4" aria-hidden="true" />} label="Phone" value={p.phoneNumber} href={p.phoneNumber ? `tel:${p.phoneNumber}` : null} />
+          </ul>
+          <p className="text-xs leading-5 text-muted">Members choose in their settings whether to share their email and phone. Private details are not shown.</p>
+        </>
+      ) : error ? (
+        <Alert tone="error">{error.message}</Alert>
+      ) : null}
+    </div>
+  );
+}
+
+function Contact({ icon, label, value, href }: { icon: ReactNode; label: string; value: string | null; href: string | null }) {
+  const body = (
+    <>
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-wash text-ink">{icon}</span>
+      <span className="min-w-0">
+        <span className="block text-xs text-muted">{label}</span>
+        <span className={value ? "block break-all text-sm font-medium" : "block text-sm text-muted"}>{value ?? "Private"}</span>
+      </span>
+    </>
+  );
+  return (
+    <li>
+      {href ? (
+        <a href={href} className="flex items-center gap-3 p-3 transition-colors hover:bg-wash">
+          {body}
+        </a>
+      ) : (
+        <div className="flex items-center gap-3 p-3">{body}</div>
+      )}
+    </li>
   );
 }
 

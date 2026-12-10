@@ -33,6 +33,16 @@ export interface IncomingRequest {
   respondedAt: string | null;
 }
 
+export interface VoucherProfile {
+  userId: string;
+  name: string;
+  profileImageUrl: string | null;
+  location: string | null;
+  bio: string | null;
+  email: string | null;
+  phoneNumber: string | null;
+}
+
 export interface ReceivedVouch {
   vouchId: string;
   member: { userId: string; name: string; profileImageUrl: string | null; location: string | null };
@@ -89,6 +99,10 @@ export const offerVouch = (listerId: string) =>
 // Listers. These two backend lists count pages from 0; the screens count from 1.
 export const getReceivedVouches = (page: number) =>
   call<Page<ReceivedVouch>>(`/lister/vouches?page=${page - 1}`, "Could not load your vouches.");
+
+/** Only works for a member who currently vouches for you; email and phone are null unless they made them public. */
+export const getVoucherProfile = (memberId: string) =>
+  call<VoucherProfile>(`/lister/vouches/members/${encodeURIComponent(memberId)}`, "Could not load this profile.");
 
 export const getSentRequests = (page: number) =>
   call<Page<SentRequest>>(`/lister/vouches/requests?page=${page - 1}`, "Could not load your requests.");
