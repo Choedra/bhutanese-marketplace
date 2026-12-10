@@ -169,7 +169,7 @@ function ListerRequests() {
                     <p className="truncate font-medium">{request.memberName}</p>
                     <p className="text-xs text-muted">{date(request.requestedAt)}</p>
                   </div>
-                  <Badge tone={request.status === "ACCEPTED" ? "accent" : "neutral"}>
+                  <Badge tone={request.status === "ACCEPTED" ? "accent" : request.status === "DECLINED" ? "danger" : "neutral"}>
                     {request.status.charAt(0) + request.status.slice(1).toLowerCase()}
                   </Badge>
                 </li>
