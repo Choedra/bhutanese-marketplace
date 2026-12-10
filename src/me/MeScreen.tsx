@@ -2,6 +2,7 @@
 
 import { BarChart3, ClipboardList, ShieldHalf, ChevronRight, History, LogOut, MessageSquare, ShieldAlert, ShieldCheck, Store, UserRound } from "lucide-react";
 import Link from "next/link";
+import { useMyRestrictions } from "@/src/features/lister-restrictions/hooks/useMyRestrictions";
 import { RequireAuth } from "@/src/session/RequireAuth";
 import { useSession } from "@/src/session/useSession";
 import { assetUrl } from "@/src/market/format";
@@ -48,6 +49,8 @@ function MeHub() {
         </div>
       </div>
 
+      {user.accessType === "LISTER" && <RestrictionNotice />}
+
       <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-white">
         {links.map((link) => (
           <li key={link.title}>
@@ -69,5 +72,34 @@ function MeHub() {
         <LogOut className="h-4 w-4" aria-hidden="true" /> Log out
       </Button>
     </div>
+  );
+}
+
+/** Shown only while the lister's account is restricted, like the old dashboard's red "Account suspended" link. */
+function RestrictionNotice() {
+  const { data } = useMyRestrictions();
+  if (data?.restricted !== true) return null;
+  return <RestrictionBanner appealAllowed={data.appealAllowed} appealStatus={data.latestAppealStatus} />;
+}
+
+function RestrictionBanner({ appealAllowed, appealStatus }: { appealAllowed: boolean; appealStatus: string | null }) {
+  const pending = appealStatus === "PENDING";
+  return (
+    <Link
+      href="/me/account"
+      className="flex items-center gap-3 rounded-[var(--radius-card)] border border-danger/25 bg-danger-tint p-4 text-danger transition-colors hover:border-danger/50"
+    >
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-danger text-white">
+        <ShieldAlert className="h-5 w-5" aria-hidden="true" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold">Your account is restricted</span>
+        <span className="block text-sm">
+          You can&apos;t post new listings.{" "}
+          {pending ? "Your appeal is being reviewed." : appealAllowed ? "See why, and appeal." : "See why."}
+        </span>
+      </span>
+      <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+    </Link>
   );
 }
