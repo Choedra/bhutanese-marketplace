@@ -86,12 +86,12 @@ export const searchListers = (query: string, signal?: AbortSignal) =>
 export const offerVouch = (listerId: string) =>
   call<unknown>(`/buyer/vouches/listers/${encodeURIComponent(listerId)}`, "Could not give your vouch.", { method: "POST" });
 
-// Listers
+// Listers. These two backend lists count pages from 0; the screens count from 1.
 export const getReceivedVouches = (page: number) =>
-  call<Page<ReceivedVouch>>(`/lister/vouches?page=${page}`, "Could not load your vouches.");
+  call<Page<ReceivedVouch>>(`/lister/vouches?page=${page - 1}`, "Could not load your vouches.");
 
 export const getSentRequests = (page: number) =>
-  call<Page<SentRequest>>(`/lister/vouches/requests?page=${page}`, "Could not load your requests.");
+  call<Page<SentRequest>>(`/lister/vouches/requests?page=${page - 1}`, "Could not load your requests.");
 
 export const searchMembers = (query: string, signal?: AbortSignal) =>
   call<Member[]>(`/lister/vouches/members/search?${new URLSearchParams({ query })}`, "Search failed.", { signal });
