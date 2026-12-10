@@ -141,17 +141,37 @@ export interface ReporterSummary {
 export const getReporterSummary = (reporterId: string) =>
   call<ReporterSummary>(`/admin/lister-scam/reporters/${encodeURIComponent(reporterId)}/history?page=1&size=1`, "Could not load the reporter's history.");
 
-export interface ListerWithdrawalSummary {
+export interface WithdrawalEntry {
+  withdrawalRequestId: string;
+  buyerName: string;
+  buyerEmail: string | null;
+  buyerPhoneNumber: string | null;
+  reason: string;
+  status: string;
+  vouchedAt: string;
+  requestedAt: string;
+  moderatedAt: string | null;
+  adminReason: string | null;
+}
+
+export interface ListerWithdrawalHistory {
   listerName: string;
   totalRequests: number;
   uniqueRequesters: number;
   pendingRequests: number;
   approvedRequests: number;
   rejectedRequests: number;
+  firstRequestedAt: string | null;
+  lastRequestedAt: string | null;
+  history: { requests: WithdrawalEntry[]; currentPage: number; totalPages: number; totalElements: number; hasNext: boolean };
 }
-export const getListerWithdrawalSummary = (listerId: string) =>
-  call<ListerWithdrawalSummary>(
-    `/admin/vouch-withdrawals/listers/${encodeURIComponent(listerId)}/history?page=1&size=1&status=ALL`,
+
+export type WithdrawalFilter = "ALL" | "PENDING" | "APPROVED" | "REJECTED";
+
+/** Pages count from 1 on this endpoint. */
+export const getListerWithdrawalHistory = (listerId: string, page: number, status: WithdrawalFilter) =>
+  call<ListerWithdrawalHistory>(
+    `/admin/vouch-withdrawals/listers/${encodeURIComponent(listerId)}/history?${new URLSearchParams({ page: String(page), size: "5", status })}`,
     "Could not load the lister's history.",
   );
 

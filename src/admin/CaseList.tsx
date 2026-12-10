@@ -12,7 +12,8 @@ import {
   getCaseHistory,
   getCases,
   getFeedbackImage,
-  getListerWithdrawalSummary,
+  getListerWithdrawalHistory,
+  type WithdrawalFilter,
   getReporterSummary,
   getServiceDetails,
   type CaseKind,
@@ -368,7 +369,7 @@ function CaseDetail({ row, config, onSaved }: { row: CaseRow; config: KindConfig
         )}
         {(row.kind === "withdrawals" || row.kind === "vouch-appeals") && row.listerId && (
           <Reveal label="Lister's withdrawal record">
-            <ListerRecord id={row.listerId} />
+            <ListerRecord id={row.listerId} currentRequestId={row.kind === "withdrawals" ? row.id : null} />
           </Reveal>
         )}
         {(row.kind === "feedback" || row.kind === "vouch-appeals") && (
@@ -500,16 +501,33 @@ function ReporterRecord({ id }: { id: string }) {
   );
 }
 
-function ListerRecord({ id }: { id: string }) {
-  const query = useQuery({ queryKey: ["admin", "lister-withdrawals", id], queryFn: () => getListerWithdrawalSummary(id) });
+const withdrawalFilters: Array<[WithdrawalFilter, string]> = [
+  ["ALL", "All"],
+  ["PENDING", "Pending"],
+  ["APPROVED", "Allowed"],
+  ["REJECTED", "Refused"],
+];
+
+/** Every withdrawal request about this lister, so an admin can spot a pattern before deciding. */
+function ListerRecord({ id, currentRequestId }: { id: string; currentRequestId: string | null }) {
+  const [status, setStatus] = useState<WithdrawalFilter>("ALL");
+  const [page, setPage] = useState(1);
+  const query = useQuery({
+    queryKey: ["admin", "lister-withdrawals", id, status, page],
+    queryFn: () => getListerWithdrawalHistory(id, page, status),
+    placeholderData: (previous) => previous,
+  });
   if (query.isLoading) return <Skeleton className="h-16 w-full" />;
   if (query.isError) return <Alert tone="error">{query.error.message}</Alert>;
   const d = query.data;
   if (!d) return null;
+  const requests = d.history.requests;
   return (
-    <div className="space-y-2">
+    <div className="space-y-3">
       <p className="text-xs text-muted">
-        Vouch withdrawal requests about {d.listerName}, from {d.uniqueRequesters} {d.uniqueRequesters === 1 ? "person" : "people"}.
+        Vouch withdrawal requests about {d.listerName}, from {d.uniqueRequesters} {d.uniqueRequesters === 1 ? "person" : "people"}
+        {d.firstRequestedAt ? `. First on ${when(d.firstRequestedAt)}` : ""}
+        {d.lastRequestedAt && d.lastRequestedAt !== d.firstRequestedAt ? `, latest on ${when(d.lastRequestedAt)}` : ""}.
       </p>
       <Counts
         items={[
@@ -518,6 +536,59 @@ function ListerRecord({ id }: { id: string }) {
           ["Refused", d.rejectedRequests],
         ]}
       />
+      {d.totalRequests > 0 && (
+        <>
+          <ChipRow label="Filter withdrawal history">
+            {withdrawalFilters.map(([value, name]) => (
+              <Chip
+                key={value}
+                selected={status === value}
+                onClick={() => {
+                  setStatus(value);
+                  setPage(1);
+                }}
+              >
+                {name}
+              </Chip>
+            ))}
+          </ChipRow>
+          {requests.length === 0 ? (
+            <p className="text-sm text-muted">No requests with this status.</p>
+          ) : (
+            <ul className={`divide-y divide-line rounded-lg border border-line ${query.isFetching ? "opacity-60" : ""}`}>
+              {requests.map((request) => (
+                <li key={request.withdrawalRequestId} className="space-y-2 p-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium">
+                        {request.buyerName}
+                        {request.withdrawalRequestId === currentRequestId && (
+                          <span className="ml-2 rounded bg-ink px-1.5 py-0.5 text-[11px] font-semibold text-white">This request</span>
+                        )}
+                      </p>
+                      <p className="break-all text-xs text-muted">
+                        {[request.buyerEmail ?? "Email private", request.buyerPhoneNumber ?? "Phone private"].join(" · ")}
+                      </p>
+                    </div>
+                    <StatusBadge status={request.status} />
+                  </div>
+                  <p className="text-xs text-faint">
+                    Asked {when(request.requestedAt)} · vouched {when(request.vouchedAt)}
+                  </p>
+                  <p className="whitespace-pre-wrap break-words text-sm">{request.reason}</p>
+                  {request.moderatedAt && (
+                    <p className="border-l-2 border-line-strong pl-3 text-sm text-muted">
+                      <span className="block text-xs text-faint">Decided {when(request.moderatedAt)}</span>
+                      {request.adminReason || "No reason recorded."}
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          <Pager page={page} onPage={setPage} hasNext={d.history.hasNext} />
+        </>
+      )}
     </div>
   );
 }
