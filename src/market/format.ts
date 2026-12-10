@@ -28,6 +28,12 @@ export function formatLocation(listing: { suburb?: string; state?: string }): st
   return [listing.suburb, listing.state].filter(Boolean).join(", ");
 }
 
+/**
+ * Stands in for the lister's WhatsApp link in pages the server renders: it says the lister can be
+ * contacted, without putting their number in the HTML. Signed-in members fetch the real link.
+ */
+export const MEMBERS_ONLY_WHATSAPP = "https://wa.me/";
+
 export function whatsAppUrl(listing: ListingDetails, origin: string): string | null {
   if (!listing.lister.whatsappLink) return null;
   try {

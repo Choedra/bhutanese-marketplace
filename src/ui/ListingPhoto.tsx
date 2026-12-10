@@ -19,7 +19,7 @@ export function ListingPhoto({
   src: string;
   alt?: string;
   sizes: string;
-  /** Load straight away (the first photo on a listing page). Everything else loads as it scrolls in. */
+  /** Load straight away and first (the first photo on a listing page). Everything else loads as it scrolls in. */
   eager?: boolean;
   className?: string;
 }) {
@@ -32,6 +32,8 @@ export function ListingPhoto({
       fill
       sizes={sizes}
       loading={eager ? "eager" : "lazy"}
+      // The main photo is usually the largest thing on screen: fetch it before scripts and other photos.
+      fetchPriority={eager ? "high" : undefined}
       className={cn("object-cover", className)}
     />
   );

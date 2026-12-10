@@ -17,7 +17,7 @@ import {
   Star,
 } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { formatAvailabilityDays } from "@/src/features/listing/utils/availability";
 import { useListing } from "@/src/features/listing/hooks/useListing";
 import type { ListingDetails, ListingReview } from "@/src/features/listing/types/listing";
@@ -28,11 +28,20 @@ import { ReviewSheet } from "@/src/history/ReviewSheet";
 import { useSession } from "@/src/session/useSession";
 import { SaveButton } from "@/src/favourites/SaveButton";
 import { ListingPhoto } from "@/src/ui/ListingPhoto";
-import { assetUrl, formatLocation, formatPrice, whatsAppUrl } from "./format";
+import { MEMBERS_ONLY_WHATSAPP, assetUrl, formatLocation, formatPrice, whatsAppUrl } from "./format";
 import { ReportSheet } from "./ReportSheet";
 
-export function ListingScreen({ id }: { id: string }) {
-  const { data: listing, isLoading, isError } = useListing(id);
+/**
+ * `initial` is the listing as the server loaded it, so search engines and slow phones get the full
+ * page at once. It has no contact details, so signed-in members fetch the full listing.
+ */
+export function ListingScreen({ id, initial }: { id: string; initial?: ListingDetails }) {
+  const { data: listing, isLoading, isError, refetch } = useListing(id, initial);
+  const { signedIn } = useSession();
+
+  useEffect(() => {
+    if (initial && signedIn) void refetch();
+  }, [initial, signedIn, refetch]);
 
   if (isLoading) return <ListingSkeleton />;
 
@@ -506,7 +515,9 @@ function ContactActions({ listing, stacked }: { listing: ListingDetails; stacked
   const { signedIn, user } = useSession();
   // Buyers who message a lister can review them later. Listers and admins are not recorded.
   const recordsContact = user?.accessType === "BUYER" && user.id !== listing.lister.userId;
-  const whatsapp = origin ? whatsAppUrl(listing, origin) : null;
+  // A signed-in member waits for the real link: the server's copy only has a placeholder.
+  const waiting = signedIn && listing.lister.whatsappLink === MEMBERS_ONLY_WHATSAPP;
+  const whatsapp = origin && !waiting ? whatsAppUrl(listing, origin) : null;
   // Contact details are for members: signed-out visitors go to sign in, then come back here.
   const signIn = `/sign-in?next=${encodeURIComponent(`/listing/${listing.id}`)}`;
 
@@ -599,7 +610,7 @@ function ContactActions({ listing, stacked }: { listing: ListingDetails; stacked
   );
 }
 
-function ListingSkeleton() {
+export function ListingSkeleton() {
   return (
     <div className="space-y-4" aria-busy="true">
       <Skeleton className="aspect-[4/3] w-full sm:aspect-[16/9]" />
