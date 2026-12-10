@@ -109,3 +109,16 @@ export async function getReviewEligibility(listingId: string): Promise<ReviewEli
   if (!response.ok) throw new Error(await readApiError(response, "Could not check whether you can review this."));
   return response.json();
 }
+
+export interface ReviewInvitation {
+  requestId: string;
+  listingId: string;
+  listingTitle: string;
+}
+
+/** The invitation a review email links to. The backend refuses expired ones and ones for another buyer, with a clear message. */
+export async function getReviewInvitation(requestId: string): Promise<ReviewInvitation> {
+  const response = await apiFetch(`/api/v1/review-requests/${encodeURIComponent(requestId)}`, { cache: "no-store" });
+  if (!response.ok) throw new Error(await readApiError(response, "Could not open this review invitation."));
+  return response.json();
+}

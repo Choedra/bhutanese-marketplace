@@ -2,7 +2,7 @@
 
 import { History, Plus, Star } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { RequireAuth } from "@/src/session/RequireAuth";
 import { useSession } from "@/src/session/useSession";
@@ -10,7 +10,7 @@ import { Alert, Badge, Button, ButtonLink, EmptyState } from "@/src/ui";
 import { ListSkeleton, Pager, date } from "@/src/vouches/VouchesScreen";
 import { MarkDoneSheet } from "./MarkDoneSheet";
 import { ReviewSheet } from "./ReviewSheet";
-import { getHistory, sendReviewRequest, type Availment } from "./api";
+import { getHistory, getReviewEligibility, getReviewInvitation, sendReviewRequest, type Availment } from "./api";
 
 export function HistoryScreen() {
   return (
@@ -24,10 +24,13 @@ function History_() {
   const { user } = useSession();
   const client = useQueryClient();
   const [page, setPage] = useState(1);
-  const [reviewing, setReviewing] = useState<Availment | null>(null);
+  const [reviewing, setReviewing] = useState<{ listingId: string; listingTitle: string } | null>(null);
   const [notice, setNotice] = useState("");
   const [marking, setMarking] = useState(false);
   const buyer = user?.accessType === "BUYER";
+
+  const [linkError, setLinkError] = useState("");
+  useReviewInvitationLink(buyer, setReviewing, setNotice, setLinkError);
 
   const history = useQuery({ queryKey: ["service-history", page], queryFn: () => getHistory(page), retry: false });
   const invite = useMutation({
@@ -55,6 +58,7 @@ function History_() {
 
       {notice && <Alert tone="success">{notice}</Alert>}
       {invite.isError && <Alert tone="error">{invite.error.message}</Alert>}
+      {linkError && <Alert tone="error">{linkError}</Alert>}
 
       {history.isLoading ? (
         <ListSkeleton />
@@ -135,4 +139,36 @@ function History_() {
       />
     </div>
   );
+}
+
+/**
+ * Review emails link to /me/history?reviewRequest=<id>. Open the review form for that
+ * listing straight away, like the old site did, then drop the id from the address.
+ */
+function useReviewInvitationLink(
+  buyer: boolean,
+  open: (listing: { listingId: string; listingTitle: string }) => void,
+  notify: (message: string) => void,
+  fail: (message: string) => void,
+) {
+  const handled = useRef(false);
+  useEffect(() => {
+    if (!buyer || handled.current) return;
+    const url = new URL(window.location.href);
+    const requestId = url.searchParams.get("reviewRequest");
+    if (!requestId) return;
+    handled.current = true;
+    url.searchParams.delete("reviewRequest");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    void (async () => {
+      try {
+        const invitation = await getReviewInvitation(requestId);
+        const eligibility = await getReviewEligibility(invitation.listingId);
+        if (eligibility.canReview) open({ listingId: invitation.listingId, listingTitle: invitation.listingTitle });
+        else notify(eligibility.message || "You have already reviewed this service.");
+      } catch (error) {
+        fail(error instanceof Error ? error.message : "Could not open this review invitation.");
+      }
+    })();
+  }, [buyer, open, notify, fail]);
 }

@@ -12,7 +12,8 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (ready && !signedIn) router.replace(`/sign-in?next=${encodeURIComponent(pathname)}`);
+    // Keep the query too, so links such as /me/history?reviewRequest=… survive signing in.
+    if (ready && !signedIn) router.replace(`/sign-in?next=${encodeURIComponent(pathname + window.location.search)}`);
   }, [ready, signedIn, router, pathname]);
 
   if (!ready || !signedIn) {
