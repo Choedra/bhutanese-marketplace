@@ -25,7 +25,7 @@ function MeHub() {
     ...(isAdmin ? [{ href: "/admin", icon: ShieldHalf, title: "Admin", body: "Reports, appeals, reviews and feedback" }] : []),
     ...(user.accessType === "LISTER"
       ? [{ href: "/me/insights", icon: BarChart3, title: "Insights", body: "Views, vouches, reviews and services done" }, { href: "/me/listings", icon: Store, title: "My listings", body: "Edit, update photos and prices, or delete" }]
-      : []),
+      : [{ href: "/me/insights", icon: BarChart3, title: "Insights", body: "Your vouches, services used and reviews" }]),
     { href: "/me/vouches", icon: ShieldCheck, title: "Vouches", body: user.accessType === "LISTER" ? "People who vouch for you" : "Listers you have vouched for" },
     { href: "/me/requests", icon: ClipboardList, title: "Vouch requests", body: user.accessType === "LISTER" ? "Ask people to vouch for you" : "Answer requests, or vouch for a lister" },
     { href: "/me/history", icon: History, title: "Service history", body: user.accessType === "LISTER" ? "Services done, ask for reviews" : "Services done for you, write reviews" },

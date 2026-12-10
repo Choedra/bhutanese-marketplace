@@ -7,6 +7,8 @@ import type { ReactNode } from "react";
 import { apiFetch } from "@/src/lib/api/client";
 import { readApiError } from "@/src/lib/api/readApiError";
 import { RequireAuth } from "@/src/session/RequireAuth";
+import { useSession } from "@/src/session/useSession";
+import { BuyerInsights } from "./BuyerInsights";
 import { Alert, Skeleton, cn } from "@/src/ui";
 
 export interface Dashboard {
@@ -32,7 +34,7 @@ async function getDashboard(): Promise<Dashboard> {
   return response.json();
 }
 
-const number = (value: number) => value.toLocaleString("en-AU");
+export const number = (value: number) => value.toLocaleString("en-AU");
 
 export function InsightsScreen() {
   return (
@@ -43,6 +45,12 @@ export function InsightsScreen() {
 }
 
 function Insights() {
+  const { user } = useSession();
+  if (!user) return null;
+  return user.accessType === "LISTER" ? <ListerInsights /> : <BuyerInsights />;
+}
+
+function ListerInsights() {
   const query = useQuery({ queryKey: ["lister-dashboard"], queryFn: getDashboard });
 
   return (
@@ -77,7 +85,7 @@ export function InsightsReport({ d }: { d: Dashboard }) {
   );
 }
 
-function Panel({ title, icon, link, children }: { title: string; icon: ReactNode; link: { href: string; label: string }; children: ReactNode }) {
+export function Panel({ title, icon, link, children }: { title: string; icon: ReactNode; link: { href: string; label: string }; children: ReactNode }) {
   return (
     <section className="rounded-[var(--radius-card)] border border-line bg-white p-5">
       <div className="flex items-center justify-between gap-3">
@@ -209,7 +217,7 @@ function ListingsCard({ d }: { d: Dashboard }) {
   );
 }
 
-function Legend({ swatch, label, value }: { swatch: string; label: string; value: number }) {
+export function Legend({ swatch, label, value }: { swatch: string; label: string; value: number }) {
   return (
     <div className="flex items-center gap-2">
       <span className={cn("h-2.5 w-2.5 rounded-full", swatch)} aria-hidden="true" />
