@@ -1,6 +1,9 @@
 import {
   BadgeCheck,
+  CircleCheck,
   ClipboardList,
+  Flag,
+  Mail,
   MessageCircle,
   Search,
   ShieldAlert,
@@ -29,10 +32,15 @@ export const TRUST_POINTS: { icon: LucideIcon; title: string; text: string }[] =
   },
 ];
 
-export type Guide = "find" | "offer";
-type Step = { icon: LucideIcon; title: string; text: string };
+export type Guide = "find" | "vouch" | "offer";
+/** `link` turns the words in `text` that match its label into a link. */
+type Step = { icon: LucideIcon; title: string; text: string; link?: { label: string; href: string } };
 
-export const GUIDES: Record<Guide, { label: string; steps: Step[]; cta: { label: string; href: string } }> = {
+/** Guides in tab order. `heading` and `intro` show above the steps when the guide has its own title. */
+export const GUIDES: Record<
+  Guide,
+  { label: string; heading?: string; intro?: string; steps: Step[]; cta: { label: string; href: string } }
+> = {
   find: {
     label: "I need a service",
     steps: [
@@ -41,6 +49,35 @@ export const GUIDES: Record<Guide, { label: string; steps: Step[]; cta: { label:
       { icon: Star, title: "Leave a review", text: "Once you've used the service, rate it to help the next person." },
     ],
     cta: { label: "Browse services", href: "/search" },
+  },
+  vouch: {
+    label: "I want to vouch",
+    heading: "How do I vouch for someone?",
+    intro: "Vouching tells the community you know and trust a lister.",
+    steps: [
+      {
+        icon: UserPlus,
+        title: "Create your account",
+        text: "Tap \u201cSign up to browse/vouch\u201d and create a free user account.",
+        link: { label: "Sign up to browse/vouch", href: "/sign-up?role=BUYER" },
+      },
+      {
+        icon: Mail,
+        title: "Get a vouch request",
+        text: "The lister will search for you and send a vouch request. You\u2019ll get it by email and in your user dashboard.",
+      },
+      {
+        icon: CircleCheck,
+        title: "Accept the request",
+        text: "Accept it from your email or your dashboard, and you officially become a voucher for that lister.",
+      },
+      {
+        icon: Flag,
+        title: "Report a problem",
+        text: "If the lister scams anyone, report it to the admin and withdraw your vouch. The lister\u2019s account is suspended until the issue is resolved.",
+      },
+    ],
+    cta: { label: "Sign up to browse/vouch", href: "/sign-up?role=BUYER" },
   },
   offer: {
     label: "I offer a service",

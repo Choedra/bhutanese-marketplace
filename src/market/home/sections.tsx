@@ -46,18 +46,23 @@ export function TrustStrip() {
   );
 }
 
-/** Two guides, one for people looking for help and one for people offering it. */
+/** Three guides: for people looking for help, people vouching for a lister, and people offering a service. */
 export function HowItWorks() {
   const [guide, setGuide] = useState<Guide>("find");
   const current = GUIDES[guide];
+  const keys = Object.keys(GUIDES) as Guide[];
 
   return (
     <section id="how-it-works" aria-labelledby="how-heading" className="scroll-mt-20">
       <div className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
         <div className="space-y-5">
           <SectionHeading id="how-heading" title="How it works" intro="Simple whether you're looking for help or offering it." />
-          <div role="tablist" aria-label="Choose a guide" className="inline-flex rounded-xl border border-line bg-white p-1">
-            {(Object.keys(GUIDES) as Guide[]).map((key) => (
+          <div
+            role="tablist"
+            aria-label="Choose a guide"
+            className="grid w-full max-w-md grid-cols-3 gap-1 rounded-xl border border-line bg-white p-1"
+          >
+            {keys.map((key, index) => (
               <button
                 key={key}
                 type="button"
@@ -69,12 +74,13 @@ export function HowItWorks() {
                 onClick={() => setGuide(key)}
                 onKeyDown={(event) => {
                   if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-                  const next: Guide = key === "find" ? "offer" : "find";
+                  const step = event.key === "ArrowRight" ? 1 : -1;
+                  const next = keys[(index + step + keys.length) % keys.length];
                   setGuide(next);
                   document.getElementById(`how-tab-${next}`)?.focus();
                 }}
                 className={cn(
-                  "min-h-10 rounded-lg px-3.5 text-sm font-medium transition-colors",
+                  "min-h-10 rounded-lg px-2 py-1.5 text-center text-sm font-medium leading-tight transition-colors",
                   guide === key ? "bg-ink text-white" : "text-muted hover:text-ink",
                 )}
               >
@@ -94,8 +100,14 @@ export function HowItWorks() {
         </div>
 
         <div id="how-panel" role="tabpanel" aria-labelledby={`how-tab-${guide}`}>
+          {current.heading && (
+            <div className="mb-6 space-y-1">
+              <h3 className="text-lg font-semibold tracking-tight sm:text-xl">{current.heading}</h3>
+              {current.intro && <p className="text-sm text-muted sm:text-base">{current.intro}</p>}
+            </div>
+          )}
           <ol>
-            {current.steps.map(({ icon: Icon, title, text }, i) => (
+            {current.steps.map(({ icon: Icon, title, text, link }, i) => (
               <li key={title} className="relative flex gap-4 pb-7 last:pb-0">
                 {i < current.steps.length - 1 && (
                   <span aria-hidden="true" className="absolute bottom-1 left-5 top-12 w-px bg-line" />
@@ -106,7 +118,9 @@ export function HowItWorks() {
                 <div className="pt-0.5">
                   <p className="text-xs font-medium text-faint">Step {i + 1}</p>
                   <h3 className="font-semibold">{title}</h3>
-                  <p className="mt-0.5 max-w-md text-sm text-muted">{text}</p>
+                  <p className="mt-0.5 max-w-md text-sm text-muted">
+                    <StepText text={text} link={link} />
+                  </p>
                 </div>
               </li>
             ))}
@@ -114,6 +128,21 @@ export function HowItWorks() {
         </div>
       </div>
     </section>
+  );
+}
+
+/** A step's text, with the words matching `link.label` turned into a link. */
+function StepText({ text, link }: { text: string; link?: { label: string; href: string } }) {
+  const at = link ? text.indexOf(link.label) : -1;
+  if (!link || at < 0) return text;
+  return (
+    <>
+      {text.slice(0, at)}
+      <Link href={link.href} className="font-medium text-ink underline underline-offset-2">
+        {link.label}
+      </Link>
+      {text.slice(at + link.label.length)}
+    </>
   );
 }
 
