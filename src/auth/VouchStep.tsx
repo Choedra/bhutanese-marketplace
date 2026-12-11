@@ -1,7 +1,7 @@
 "use client";
 
-import { Check, Clock, Search } from "lucide-react";
-import { useState } from "react";
+import { Check, Clock, Mail, Search } from "lucide-react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { useInviteUser } from "@/src/features/auth/hooks/useInviteUser";
 import { useMemberSearch } from "@/src/features/auth/hooks/useMemberSearch";
 import { useRequestVouch } from "@/src/features/auth/hooks/useRequestVouch";
@@ -10,6 +10,49 @@ import type { VouchUserSearchResponse } from "@/src/features/auth/types/vouches"
 import { assetUrl } from "@/src/market/format";
 import { Alert, Avatar, Button, Field, TrustBadge } from "@/src/ui";
 
+/** Someone this lister has asked: a member (vouch request) or an email (invitation). */
+type Sent =
+  | { kind: "member"; id: string; name: string; photo: string | null }
+  | { kind: "invite"; email: string };
+
+/*
+ * The backend has no list of sent requests for someone who has not finished signing up,
+ * so the list is kept on this device, per account, and survives a refresh or a later visit.
+ */
+const sentKey = (userId: string) => `bhutanese-marketplace-vouch-sent-v1:${userId}`;
+
+const SENT_EVENT = "bhutanese-marketplace-vouch-sent";
+
+function parseSent(raw: string | null): Sent[] {
+  try {
+    const saved = JSON.parse(raw ?? "[]");
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+}
+
+function readSentRaw(userId: string): string | null {
+  try {
+    return localStorage.getItem(sentKey(userId));
+  } catch {
+    return null;
+  }
+}
+
+function subscribeSent(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  window.addEventListener(SENT_EVENT, onChange);
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener(SENT_EVENT, onChange);
+  };
+}
+
+function sameSent(a: Sent, b: Sent) {
+  return a.kind === "member" ? b.kind === "member" && a.id === b.id : b.kind === "invite" && a.email === b.email;
+}
+
 /**
  * Lister step: ask existing members to vouch. The backend decides when the
  * requirement is met, so "Continue" only unlocks from its count.
@@ -17,7 +60,10 @@ import { Alert, Avatar, Button, Field, TrustBadge } from "@/src/ui";
 export function VouchStep({ userId, onDone }: { userId: string; onDone: () => void }) {
   const [search, setSearch] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
-  const [pending, setPending] = useState<string[]>([]);
+  const [asking, setAsking] = useState<string | null>(null);
+  // Read after hydration (the server has no saved list), and again whenever it changes.
+  const sentRaw = useSyncExternalStore(subscribeSent, () => readSentRaw(userId), () => null);
+  const sent = useMemo(() => parseSent(sentRaw), [sentRaw]);
 
   const count = useVouchCount(userId);
   const members = useMemberSearch(userId, search);
@@ -26,18 +72,45 @@ export function VouchStep({ userId, onDone }: { userId: string; onDone: () => vo
 
   const results = Array.from(new Map(members.results.map((m) => [m.userId, m])).values());
 
+  const asked = new Set(sent.flatMap((item) => (item.kind === "member" ? [item.id] : [])));
+
+  function remember(item: Sent) {
+    const next = [item, ...parseSent(readSentRaw(userId)).filter((other) => !sameSent(other, item))];
+    try {
+      localStorage.setItem(sentKey(userId), JSON.stringify(next));
+    } catch {
+      // Private mode or full storage: the list cannot be kept on this device.
+    }
+    window.dispatchEvent(new Event(SENT_EVENT));
+  }
+
   function ask(member: VouchUserSearchResponse) {
-    if (member.withdrawnBefore || pending.includes(member.userId) || requestVouch.isPending) return;
+    if (member.withdrawnBefore || asked.has(member.userId) || requestVouch.isPending) return;
+    const item: Sent = {
+      kind: "member",
+      id: member.userId,
+      name: `${member.firstName} ${member.lastName}`.trim(),
+      photo: member.profileImageUrl ?? null,
+    };
+    setAsking(member.userId);
     requestVouch.mutate(
       {
         requesterUserId: userId,
         payload: { targetUserId: member.userId, message: "I'd like you to vouch for me as a community member." },
       },
       {
+        onSettled: () => setAsking(null),
         onSuccess: () => {
-          setPending((list) => [...list, member.userId]);
+          remember(item);
           setSearch("");
           count.refetch();
+        },
+        // Asked before, for example on another visit: it is still waiting, so list it.
+        onError: (error) => {
+          if (!/already exists/i.test(error.message)) return;
+          remember(item);
+          setSearch("");
+          requestVouch.reset();
         },
       },
     );
@@ -48,7 +121,18 @@ export function VouchStep({ userId, onDone }: { userId: string; onDone: () => vo
     if (!email) return;
     invite.mutate(
       { userId, data: { email, message: "I'd like you to vouch for me on Bhutanese Marketplace." } },
-      { onSuccess: () => setInviteEmail("") },
+      {
+        onSuccess: () => {
+          remember({ kind: "invite", email });
+          setInviteEmail("");
+        },
+        onError: (error) => {
+          if (!/already been sent/i.test(error.message)) return;
+          remember({ kind: "invite", email });
+          setInviteEmail("");
+          invite.reset();
+        },
+      },
     );
   }
 
@@ -83,6 +167,41 @@ export function VouchStep({ userId, onDone }: { userId: string; onDone: () => vo
         )}
       </div>
 
+      {sent.length > 0 && (
+        <section aria-labelledby="sent-heading" className="space-y-2">
+          <div className="flex items-baseline justify-between">
+            <h2 id="sent-heading" className="text-sm font-medium">
+              Requests sent
+            </h2>
+            <span className="text-xs text-muted">{sent.length}</span>
+          </div>
+          <ul className="divide-y divide-line rounded-[var(--radius-card)] border border-line bg-white">
+            {sent.map((item) =>
+              item.kind === "member" ? (
+                <li key={`m-${item.id}`} className="flex items-center gap-3 p-3">
+                  <Avatar name={item.name} src={assetUrl(item.photo)} />
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium">{item.name}</span>
+                  <span className="inline-flex shrink-0 items-center gap-1 text-xs text-muted">
+                    <Clock className="h-3.5 w-3.5" aria-hidden="true" /> Waiting for reply
+                  </span>
+                </li>
+              ) : (
+                <li key={`i-${item.email}`} className="flex items-center gap-3 p-3">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-line/60 text-muted">
+                    <Mail className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium">{item.email}</span>
+                  <span className="shrink-0 text-xs text-muted">Invitation sent</span>
+                </li>
+              ),
+            )}
+          </ul>
+          <p className="text-xs text-muted">
+            When someone accepts, your vouch count above goes up. Saved on this device.
+          </p>
+        </section>
+      )}
+
       <div className="space-y-3">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3.5 top-[2.35rem] h-4 w-4 text-faint" aria-hidden="true" />
@@ -102,20 +221,24 @@ export function VouchStep({ userId, onDone }: { userId: string; onDone: () => vo
           <ul className="divide-y divide-line rounded-[var(--radius-card)] border border-line bg-white">
             {results.map((member) => {
               const name = `${member.firstName} ${member.lastName}`;
-              const asked = pending.includes(member.userId);
               return (
                 <li key={member.userId} className="flex items-center gap-3 p-3">
                   <Avatar name={name} src={assetUrl(member.profileImageUrl)} />
                   <span className="min-w-0 flex-1 truncate text-sm font-medium">{name}</span>
                   {member.withdrawnBefore ? (
                     <span className="text-xs text-muted">Unavailable</span>
-                  ) : asked ? (
+                  ) : asked.has(member.userId) ? (
                     <span className="inline-flex items-center gap-1 text-xs font-medium text-muted">
                       <Clock className="h-3.5 w-3.5" aria-hidden="true" /> Requested
                     </span>
                   ) : (
-                    <Button variant="secondary" onClick={() => ask(member)} disabled={requestVouch.isPending}>
-                      Ask to vouch
+                    <Button
+                      variant="secondary"
+                      onClick={() => ask(member)}
+                      loading={asking === member.userId}
+                      disabled={requestVouch.isPending}
+                    >
+                      {asking === member.userId ? "Asking" : "Ask to vouch"}
                     </Button>
                   )}
                 </li>
@@ -136,8 +259,8 @@ export function VouchStep({ userId, onDone }: { userId: string; onDone: () => vo
           placeholder="friend@example.com"
           hint="We will email them an invitation to vouch for you."
         />
-        <Button variant="secondary" block onClick={sendInvite} disabled={!inviteEmail.trim() || invite.isPending}>
-          {invite.isPending ? "Sending" : "Send invitation"}
+        <Button variant="secondary" block onClick={sendInvite} disabled={!inviteEmail.trim()} loading={invite.isPending}>
+          {invite.isPending ? "Sending invitation" : "Send invitation"}
         </Button>
         {invite.isSuccess && <Alert tone="success">Invitation sent.</Alert>}
         {invite.isError && <Alert tone="error">{invite.error.message}</Alert>}
