@@ -225,9 +225,14 @@ function DetailsStep({
       />
       <PasswordField autoComplete="new-password" hint="At least 10 characters." {...bind("password")} />
       {serverError && <Alert tone="error">{serverError}</Alert>}
-      <Button type="submit" size="lg" block disabled={signup.isPending}>
-        {signup.isPending ? "Creating account" : "Continue"}
+      <Button type="submit" size="lg" block loading={signup.isPending}>
+        {signup.isPending ? "Sending your code" : "Continue"}
       </Button>
+      {signup.isPending && (
+        <p role="status" className="text-center text-sm text-muted">
+          We are emailing you a code. This can take a few seconds.
+        </p>
+      )}
       <p className="text-center text-xs text-muted">
         By continuing you agree to our{" "}
         <Link href={termsHref(role === "LISTER" ? "listers" : "users")} target="_blank" className="underline underline-offset-2">
@@ -306,7 +311,7 @@ function FinishStep({
         ))}
       </ul>
       {error && <Alert tone="error">{error}</Alert>}
-      <Button size="lg" block onClick={finish} disabled={login.isPending}>
+      <Button size="lg" block onClick={finish} loading={login.isPending}>
         {login.isPending ? "Signing you in" : "Agree and start"}
       </Button>
     </div>

@@ -60,8 +60,8 @@ export function ForgotScreen() {
         )}
         {notice && <Alert>{notice}</Alert>}
         {request.isError && <Alert tone="error">{request.error.message}</Alert>}
-        <Button type="submit" size="lg" block disabled={request.isPending}>
-          {request.isPending ? "Sending" : request.isSuccess ? "Send another link" : "Send reset link"}
+        <Button type="submit" size="lg" block loading={request.isPending}>
+          {request.isPending ? "Sending the link" : request.isSuccess ? "Send another link" : "Send reset link"}
         </Button>
       </form>
       <p className="text-center text-sm">
@@ -145,7 +145,7 @@ export function ResetScreen() {
           onChange={(event) => setConfirm(event.target.value)}
         />
         {(validation || reset.isError) && <Alert tone="error">{validation || reset.error?.message}</Alert>}
-        <Button type="submit" size="lg" block disabled={reset.isPending}>
+        <Button type="submit" size="lg" block loading={reset.isPending}>
           {reset.isPending ? "Resetting" : "Reset password"}
         </Button>
       </form>

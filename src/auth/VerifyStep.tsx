@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { Loader2 } from "lucide-react";
 import { useEmailVerification } from "@/src/features/auth/hooks/useEmailVerification";
 import { useResendOtp } from "@/src/features/auth/hooks/useResendOtp";
 import { Alert, Button, OtpField } from "@/src/ui";
@@ -52,12 +53,16 @@ export function VerifyStep({ userId, email, onVerified }: { userId: string; emai
       {verify.isError && <Alert tone="error">{verify.error.message}</Alert>}
       {resend.error && <Alert tone="error">{resend.error.message}</Alert>}
       {resend.isSuccess && secondsLeft > 0 && <Alert tone="success">A new code is on its way.</Alert>}
-      <Button type="submit" size="lg" block disabled={code.length !== CODE_LENGTH || verify.isPending}>
+      <Button type="submit" size="lg" block disabled={code.length !== CODE_LENGTH} loading={verify.isPending}>
         {verify.isPending ? "Checking" : "Verify email"}
       </Button>
       <p className="text-center text-sm text-muted">
         Did not get it?{" "}
-        {secondsLeft > 0 ? (
+        {resend.isPending ? (
+          <span role="status" className="inline-flex items-center gap-1.5 font-medium text-ink">
+            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> Sending a new code
+          </span>
+        ) : secondsLeft > 0 ? (
           <span>Send again in {secondsLeft}s</span>
         ) : (
           <button

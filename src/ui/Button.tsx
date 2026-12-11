@@ -1,3 +1,4 @@
+import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { cn } from "./cn";
@@ -24,16 +25,39 @@ const sizes: Record<Size, string> = {
 
 type Common = { variant?: Variant; size?: Size; className?: string; children: ReactNode; block?: boolean };
 
+/**
+ * `loading` shows a spinner, keeps the button at full colour (so it reads as busy, not
+ * unavailable) and blocks further clicks while a request is on its way.
+ */
 export function Button({
   variant = "primary",
   size = "md",
   block,
   className,
   type = "button",
+  loading = false,
+  disabled,
+  children,
   ...props
-}: Common & Omit<ButtonHTMLAttributes<HTMLButtonElement>, keyof Common>) {
+}: Common & { loading?: boolean } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, keyof Common>) {
   return (
-    <button type={type} className={cn(base, variants[variant], sizes[size], block && "w-full min-w-0 shrink!", className)} {...props} />
+    <button
+      type={type}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      className={cn(
+        base,
+        variants[variant],
+        sizes[size],
+        block && "w-full min-w-0 shrink!",
+        loading && "cursor-progress disabled:opacity-100",
+        className,
+      )}
+      {...props}
+    >
+      {loading && <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />}
+      {children}
+    </button>
   );
 }
 
