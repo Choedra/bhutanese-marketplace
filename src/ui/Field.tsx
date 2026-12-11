@@ -10,13 +10,15 @@ type FieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "id"> & {
   error?: string;
   /** Extra content on the label row, e.g. a "Forgot password?" link. */
   labelAction?: ReactNode;
+  /** Content inside the right edge of the input, e.g. a show-password button. Centred on the input. */
+  trailing?: ReactNode;
 };
 
 const inputClass =
   "h-12 w-full rounded-xl border bg-white px-3.5 text-base outline-none transition-colors placeholder:text-faint focus:border-ink disabled:opacity-60 sm:text-sm";
 
 /** Label, input, hint and error message wired together for screen readers. */
-export function Field({ label, hint, error, labelAction, className, ...props }: FieldProps) {
+export function Field({ label, hint, error, labelAction, trailing, className, ...props }: FieldProps) {
   const id = useId();
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
 
@@ -28,13 +30,16 @@ export function Field({ label, hint, error, labelAction, className, ...props }: 
         </label>
         {labelAction}
       </div>
-      <input
-        id={id}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
-        className={cn(inputClass, error ? "border-danger" : "border-line-strong", className)}
-        {...props}
-      />
+      <div className="relative">
+        <input
+          id={id}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
+          className={cn(inputClass, error ? "border-danger" : "border-line-strong", className)}
+          {...props}
+        />
+        {trailing && <div className="absolute inset-y-0 right-1 flex items-center">{trailing}</div>}
+      </div>
       {hint && !error && (
         <p id={`${id}-hint`} className="text-xs text-muted">
           {hint}
@@ -52,21 +57,22 @@ export function Field({ label, hint, error, labelAction, className, ...props }: 
 export function PasswordField({ label = "Password", ...props }: Omit<FieldProps, "type" | "label"> & { label?: string }) {
   const [visible, setVisible] = useState(false);
   return (
-    <div className="relative">
-      <Field label={label} type={visible ? "text" : "password"} className="pr-12" {...props} />
-      <button
-        type="button"
-        onClick={() => setVisible((v) => !v)}
-        aria-label={visible ? "Hide password" : "Show password"}
-        className={cn(
-          "absolute right-1 grid h-10 w-10 place-items-center rounded-lg text-muted hover:text-ink",
-          // Sit beside the input, not the label or the error text below it.
-          "top-[1.9rem]",
-        )}
-      >
-        {visible ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
-      </button>
-    </div>
+    <Field
+      label={label}
+      type={visible ? "text" : "password"}
+      className="pr-12"
+      trailing={
+        <button
+          type="button"
+          onClick={() => setVisible((v) => !v)}
+          aria-label={visible ? "Hide password" : "Show password"}
+          className="grid h-10 w-10 place-items-center rounded-lg text-muted hover:text-ink"
+        >
+          {visible ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+        </button>
+      }
+      {...props}
+    />
   );
 }
 
