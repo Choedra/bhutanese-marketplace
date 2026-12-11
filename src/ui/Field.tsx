@@ -60,7 +60,8 @@ export function PasswordField({ label = "Password", ...props }: Omit<FieldProps,
     <Field
       label={label}
       type={visible ? "text" : "password"}
-      className="pr-12"
+      // Geist draws the password dots very small. While hidden, use a font with full-size dots.
+      className={cn("pr-12", !visible && "font-[Verdana,Tahoma,sans-serif] tracking-[0.12em]")}
       trailing={
         <button
           type="button"
