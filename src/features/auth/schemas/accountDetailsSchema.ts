@@ -1,5 +1,18 @@
 import { z } from "zod";
 
+/**
+ * Turns an Australian mobile number into the +614XXXXXXXX form the backend stores,
+ * or returns null if it is not one.
+ *
+ * Accepted: 0412 345 678, 412 345 678, +61 412 345 678, 61412345678, (04) 1234-5678.
+ */
+export function toAustralianMobile(value: string): string | null {
+  let digits = value.replace(/\D/g, "");
+  if (digits.startsWith("61")) digits = digits.slice(2);
+  if (digits.startsWith("0")) digits = digits.slice(1);
+  return /^4\d{8}$/.test(digits) ? `+61${digits}` : null;
+}
+
 export const accountDetailsSchema = z.object({
   firstName: z
     .string()
@@ -18,31 +31,13 @@ export const accountDetailsSchema = z.object({
     .trim()
     .email("Enter a valid email address."),
 
-  /*
-   * Australian mobile number.
-   *
-   * Accepted:
-   * 412345678
-   * 0412345678
-   * 412 345 678
-   * 0412 345 678
-   */
+  /* An Australian mobile number, in any common format: see toAustralianMobile. */
   phoneNumber: z
     .string()
     .trim()
-    .refine(
-      (value) => {
-        const digits = value.replace(/\D/g, "");
-
-        return (
-          /^4\d{8}$/.test(digits) ||
-          /^04\d{8}$/.test(digits)
-        );
-      },
-      {
-        message: "Enter a valid Australian mobile number.",
-      },
-    ),
+    .refine((value) => toAustralianMobile(value) !== null, {
+      message: "Enter a valid Australian mobile number.",
+    }),
 
   password: z
     .string()

@@ -9,7 +9,7 @@ import { GUIDELINES } from "@/src/features/auth/constants/onboarding";
 import { termsHref } from "@/src/legal/terms";
 import { useLogin } from "@/src/features/auth/hooks/useLogin";
 import { useSignup } from "@/src/features/auth/hooks/useSignUp";
-import { accountDetailsSchema } from "@/src/features/auth/schemas/accountDetailsSchema";
+import { accountDetailsSchema, toAustralianMobile } from "@/src/features/auth/schemas/accountDetailsSchema";
 import { useAuthStore } from "@/src/features/auth/store/authStore";
 import { useVouchRecoveryStore } from "@/src/features/auth/store/vouchRecoveryStore";
 import { Alert, Button, Field, PasswordField, Stepper, toast } from "@/src/ui";
@@ -182,6 +182,7 @@ function DetailsStep({
     signup.mutate(
       {
         ...form,
+        phoneNumber: toAustralianMobile(form.phoneNumber) ?? form.phoneNumber,
         accessType: role,
         communityGuidelinesAccepted: true,
         ...(invitationToken ? { vouchInvitationToken: invitationToken } : {}),
