@@ -124,7 +124,7 @@ function SidebarContent({ pathname, overview }: { pathname: string; overview?: O
     <>
       <div className="px-6 pb-2 pt-6">
         <Link href="/admin" className="inline-flex min-h-11 items-center">
-          <Wordmark className="text-[15px]" />
+          <Wordmark className="h-9" />
         </Link>
         <p className="text-xs font-medium uppercase tracking-wider text-faint">Admin</p>
       </div>

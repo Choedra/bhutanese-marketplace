@@ -7,7 +7,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
     <div className="flex min-h-dvh flex-col">
       <header className="mx-auto flex h-14 w-full max-w-md items-center justify-between px-5 sm:h-16">
         <Link href="/" className="inline-flex min-h-11 items-center text-lg font-semibold tracking-tight">
-          <Wordmark className="text-base" />
+          <Wordmark className="h-9 sm:h-10" />
         </Link>
         <Link href="/" className="inline-flex min-h-11 items-center text-sm font-medium text-muted hover:text-ink">
           Browse

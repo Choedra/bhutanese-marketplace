@@ -115,7 +115,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           href="/"
           className="inline-flex min-h-11 items-center text-lg font-semibold tracking-tight"
         >
-          <Wordmark className="text-[15px] sm:text-base" />
+          <Wordmark className="h-9 lg:h-10" />
         </Link>
         <AuthActions signUpOnly />
       </header>
@@ -126,7 +126,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             href="/"
             className="inline-flex min-h-11 items-center text-lg font-semibold tracking-tight"
           >
-            <Wordmark className="text-[15px] sm:text-base" />
+            <Wordmark className="h-9 lg:h-10" />
           </Link>
           <nav aria-label="Main" className="ml-auto flex items-center gap-1">
             {tabs

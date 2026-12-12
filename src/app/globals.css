@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Matches while the admin area's dark theme is on (see `data-admin-theme` below). */
+@custom-variant admin-dark (:root:has([data-admin-theme="dark"]) &);
+
 /*
  * Bhutanese Marketplace design tokens.
  * Clean and monochrome: near-white canvas, black actions, one teal accent

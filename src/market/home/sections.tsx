@@ -237,7 +237,7 @@ export function HomeFooter() {
     <footer className="border-t border-line pt-8">
       <div className="grid gap-8 lg:grid-cols-12">
         <div className="lg:col-span-4">
-          <Wordmark className="text-base" />
+          <Wordmark variant="one-line" className="h-6" />
           <p className="mt-2 max-w-xs text-sm text-muted">Trusted services from the Bhutanese community across Australia.</p>
         </div>
         <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:col-span-7 lg:col-start-6">
