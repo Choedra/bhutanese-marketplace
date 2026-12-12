@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowRight, FlaskConical, SearchX } from "lucide-react";
+import { HomeAdvertisements } from "@/src/advertisements/HomeAdvertisements";
+import { ArrowRight, SearchX } from "lucide-react";
 import Link from "next/link";
 import { CATEGORY_META, LISTING_CATEGORIES } from "@/src/features/listing/constants/categories";
 import { useSearchListings } from "@/src/features/listing/hooks/useSearchListings";
@@ -9,31 +10,13 @@ import { ListingCard, ListingGrid, ListingGridSkeleton } from "./ListingCard";
 import { SearchBar } from "./SearchBar";
 import { CtaBanner, Faq, HomeFooter, HowItWorks, TrustStrip } from "./home/sections";
 
-/** Set to false when the site goes live. */
-const SHOW_TESTING_NOTICE = true;
-
-function TestingNotice() {
-  return (
-    <div role="note" className="flex gap-3 rounded-[var(--radius-card)] border border-[#f5a524]/50 bg-[#f5a524]/10 p-4 text-ink">
-      <FlaskConical className="mt-0.5 h-5 w-5 shrink-0 text-[#d97706]" aria-hidden="true" />
-      <div className="space-y-1 text-sm leading-6">
-        <p className="font-semibold">This website is still in development and testing.</p>
-        <p className="text-muted">
-          It is not live yet. Listings, accounts and vouches may be changed or removed at any time, so please don&apos;t
-          rely on it for real services yet.
-        </p>
-      </div>
-    </div>
-  );
-}
-
 export function HomeScreen() {
   const latest = useSearchListings({ page: 1, size: 8 });
   const listings = latest.data?.listings ?? [];
 
   return (
     <div className="space-y-12 sm:space-y-16">
-      {SHOW_TESTING_NOTICE && <TestingNotice />}
+      <HomeAdvertisements />
       <section className="space-y-5 pt-2 lg:pt-6">
         <div className="max-w-2xl space-y-2">
           <h1 className="text-balance text-3xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">

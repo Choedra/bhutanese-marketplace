@@ -14,10 +14,10 @@ const nextConfig: NextConfig = {
   // page would show but never load data. Home and office networks use these private ranges.
   allowedDevOrigins: ["192.168.*.*", "10.*.*.*"],
   // Listing photos are resized by Next.js (next/image), so cards download small copies.
-  // Only the listing photo endpoint may be resized, and without query strings.
+  // Only public listing and advertisement photo endpoints may be resized.
   images: {
-    localPatterns: [{ pathname: "/api/v1/listings/images/**", search: "" }],
-    remotePatterns: publicBackend ? [new URL(`${publicBackend.replace(/\/$/, "")}/api/v1/listings/images/**`)] : [],
+    localPatterns: [{ pathname: "/api/v1/listings/images/**", search: "" }, {pathname: "/api/v1/public/advertisements/images/**", search: ""}],
+    remotePatterns: publicBackend ? [new URL(`${publicBackend.replace(/\/$/, "")}/api/v1/listings/images/**`), new URL(`${publicBackend.replace(/\/$/, "")}/api/v1/public/advertisements/images/**`)] : [],
   },
   // Addresses from the previous site, which live on the same domain: bookmarks, search results
   // and links in emails the backend has already sent (password reset, vouch invitations, review

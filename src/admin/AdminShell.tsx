@@ -8,6 +8,7 @@ import {
   Menu,
   Moon,
   MessageSquareText,
+  Megaphone,
   Scale,
   Star,
   Sun,
@@ -27,7 +28,7 @@ import { useAdminTheme } from "./theme";
 type NavItem = { href: string; label: string; icon: LucideIcon; count?: keyof Overview };
 
 const NAV: Array<{ heading?: string; items: NavItem[] }> = [
-  { items: [{ href: "/admin", label: "Overview", icon: LayoutDashboard }] },
+  { items: [{ href: "/admin", label: "Overview", icon: LayoutDashboard }, { href: "/admin/advertisements", label: "Advertisements", icon: Megaphone }] },
   {
     heading: "Moderation",
     items: [
