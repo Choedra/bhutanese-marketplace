@@ -1,10 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-<circle cx="32" cy="32" r="32" fill="#0a0a0a"/>
-<g transform="translate(32 32) scale(1) translate(-33.5 -30.5)">
-<g fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
-<path d="M15 15V46"/>
-<path d="M15 38a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0"/>
-<path d="M32 46V38a5 5 0 0 1 10 0V46M42 38a5 5 0 0 1 10 0V46"/>
-</g>
-<circle cx="50" cy="17" r="5" fill="#0d9488"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="112" fill="#0F8A7E"/>
+<g transform="translate(256 256) scale(1) translate(-256 -256) translate(76 130) scale(3.6)">
+<rect x="12" y="15" width="40" height="40" rx="8" transform="rotate(45 32 35)" fill="none" stroke="#FFFFFF" stroke-width="9"/>
+<rect x="48" y="15" width="40" height="40" rx="8" transform="rotate(45 68 35)" fill="none" stroke="#BFEAE3" stroke-width="9"/>
 </g></svg>
