@@ -36,7 +36,7 @@ function Feedback() {
   const send = useMutation({
     mutationFn: () =>
       sendFeedback(
-        { type, perspective: user?.accessType === "BUYER" ? "BUYER" : "LISTER", message: message.trim(), anonymous },
+        { type, perspective: user?.accessType === "BUYER" ? "BROWSING_USER" : "LISTER", message: message.trim(), anonymous },
         screenshot ?? undefined,
       ),
     onSuccess: (data) => {

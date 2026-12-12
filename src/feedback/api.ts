@@ -4,7 +4,7 @@ import { readApiError } from "@/src/lib/api/readApiError";
 export type FeedbackType = "BUG" | "SUGGESTION" | "OTHER";
 
 export async function sendFeedback(
-  data: { type: FeedbackType; perspective: "LISTER" | "BUYER"; message: string; anonymous: boolean },
+  data: { type: FeedbackType; perspective: "LISTER" | "BROWSING_USER"; message: string; anonymous: boolean },
   screenshot?: File,
 ): Promise<{ message: string }> {
   const form = new FormData();
