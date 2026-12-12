@@ -37,8 +37,8 @@ const APPEAL_KINDS: Array<{ kind: CaseKind; label: string; hint: string }> = [
   { kind: "vouch-appeals", label: "Vouch appeals", hint: "Members who lost their vouches asking to be let back in." },
 ];
 
-export function AppealsScreen() {
-  const [kind, setKind] = useState<CaseKind>("scam-appeals");
+export function AppealsScreen({initialKind = "scam-appeals"}: {initialKind?: "scam-appeals" | "vouch-appeals"}) {
+  const [kind, setKind] = useState<CaseKind>(initialKind);
   const current = APPEAL_KINDS.find((item) => item.kind === kind) ?? APPEAL_KINDS[0];
   return (
     <AdminPage title="Appeals" description={current.hint}>
