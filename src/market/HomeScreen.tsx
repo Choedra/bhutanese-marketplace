@@ -1,6 +1,7 @@
 "use client";
 
 import { HomeAdvertisements } from "@/src/advertisements/HomeAdvertisements";
+import { HeroDruk } from "./hero/HeroDruk";
 import { ArrowRight, SearchX } from "lucide-react";
 import Link from "next/link";
 import { CATEGORY_META, LISTING_CATEGORIES } from "@/src/features/listing/constants/categories";
@@ -17,7 +18,7 @@ export function HomeScreen() {
   return (
     <div className="space-y-12 sm:space-y-16">
       <HomeAdvertisements />
-      <section className="space-y-5 pt-2 lg:pt-6">
+      <section className="relative isolate space-y-5 pt-2 lg:pt-6">
         <div className="max-w-2xl space-y-2">
           <h1 className="text-balance text-3xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">
             Find trusted help in the Bhutanese community.
@@ -36,6 +37,7 @@ export function HomeScreen() {
             </Chip>
           ))}
         </ChipRow>
+        <HeroDruk />
       </section>
 
       <section aria-labelledby="latest-heading" className="space-y-4">

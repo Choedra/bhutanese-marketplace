@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
   useEffect,
   useLayoutEffect,
@@ -10,18 +11,25 @@ import {
 
 const ROTATION_MS = 20_000;
 
-/** Native touch swiping and scroll snapping, also operable with a mouse or keyboard. */
+/**
+ * Native touch swiping and scroll snapping, also operable with a mouse or keyboard.
+ * `card`: header and dots in rows of their own. `banner`: arrows and dots float in the
+ * bottom-right corner, with the current dot filling up until the next slide. `overlay`: small
+ * dots over a photo.
+ */
 export function SwipeCarousel({
   slides,
   label,
   header,
   autoRotate = false,
+  variant = "card",
   className = "",
 }: {
   slides: ReactNode[];
   label: string;
   header?: ReactNode;
   autoRotate?: boolean;
+  variant?: "card" | "banner" | "overlay";
   className?: string;
 }) {
   const viewport = useRef<HTMLDivElement>(null);
@@ -52,9 +60,11 @@ export function SwipeCarousel({
     return () => document.removeEventListener("visibilitychange", visibility);
   }, []);
 
+  const rotating =
+    autoRotate && count > 1 && !hovered && !focused && !dragging && visible;
+
   useEffect(() => {
-    if (!autoRotate || count < 2 || hovered || focused || dragging || !visible)
-      return;
+    if (!rotating) return;
     const timer = window.setTimeout(() => {
       const node = viewport.current;
       if (!node) return;
@@ -66,7 +76,7 @@ export function SwipeCarousel({
       });
     }, ROTATION_MS);
     return () => window.clearTimeout(timer);
-  }, [autoRotate, count, index, hovered, focused, dragging, visible]);
+  }, [rotating, count, index]);
 
   // Match the current card's height, including an expanded description, without empty space
   // from taller off-screen cards. Re-align the slide when the viewport changes width.
@@ -95,7 +105,7 @@ export function SwipeCarousel({
       aria-roledescription="carousel"
       aria-label={label}
       tabIndex={count > 1 ? 0 : undefined}
-      className={`min-w-0 outline-offset-4 focus-visible:outline-2 focus-visible:outline-primary ${className}`}
+      className={`relative min-w-0 outline-offset-4 focus-visible:outline-2 focus-visible:outline-primary ${className}`}
       onPointerEnter={(event) => {
         if (event.pointerType === "mouse") setHovered(true);
       }}
@@ -113,7 +123,7 @@ export function SwipeCarousel({
         }
       }}
     >
-      {header && (
+      {variant === "card" && header && (
         <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
           {header}
           {count > 1 && (
@@ -198,13 +208,14 @@ export function SwipeCarousel({
             aria-label={`${i + 1} of ${count}`}
             aria-hidden={i !== index}
             inert={i !== index}
-            className="min-w-0 shrink-0 basis-full snap-start snap-always"
+            data-active={i === index}
+            className="group/slide min-w-0 shrink-0 basis-full snap-start snap-always"
           >
             {slide}
           </div>
         ))}
       </div>
-      {count > 1 && (
+      {count > 1 && variant === "card" && (
         <div
           className={`flex items-center justify-center gap-2 py-3 ${header ? "border-t border-line" : ""}`}
           aria-hidden="true"
@@ -220,6 +231,71 @@ export function SwipeCarousel({
               Photo {index + 1} / {count}
             </span>
           )}
+        </div>
+      )}
+      {count > 1 && variant === "overlay" && (
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5"
+          aria-hidden="true"
+        >
+          {slides.map((_, i) => (
+            <span
+              key={i}
+              className={`h-1.5 rounded-full shadow-sm transition-all ${i === index ? "w-4 bg-white" : "w-1.5 bg-white/60"}`}
+            />
+          ))}
+        </div>
+      )}
+      {count > 1 && variant === "banner" && (
+        <div className="absolute bottom-5 right-5 flex items-center gap-3 sm:bottom-6 sm:right-6">
+          <div className="flex items-center">
+            {slides.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                aria-label={`Show ${i + 1} of ${count}`}
+                aria-current={i === index || undefined}
+                onClick={() => goTo(i)}
+                className="group/dot grid h-8 place-items-center px-1"
+              >
+                {i === index ? (
+                  <span
+                    key={`${i}-${rotating}`}
+                    className="relative h-1.5 w-7 overflow-hidden rounded-full bg-ink/15 transition-all duration-500"
+                  >
+                    <span
+                      className="absolute inset-0 origin-left rounded-full bg-ink"
+                      style={
+                        rotating
+                          ? { animation: `carousel-progress ${ROTATION_MS}ms linear forwards` }
+                          : undefined
+                      }
+                    />
+                  </span>
+                ) : (
+                  <span className="h-1.5 w-1.5 rounded-full bg-ink/20 transition-all duration-300 group-hover/dot:w-3 group-hover/dot:bg-ink/40" />
+                )}
+              </button>
+            ))}
+          </div>
+          <div className="hidden gap-1.5 sm:flex">
+            <button
+              type="button"
+              aria-label="Previous"
+              onClick={() => goTo(index - 1)}
+              className="group/arrow grid h-11 w-11 place-items-center rounded-full border border-line-strong bg-white text-ink shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-ink hover:text-white hover:shadow-md active:translate-y-0 active:scale-95"
+            >
+              <ChevronLeft className="h-4 w-4 transition-transform group-hover/arrow:-translate-x-0.5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              aria-label="Next"
+              onClick={() => goTo(index + 1)}
+              className="group/arrow grid h-11 w-11 place-items-center rounded-full border border-line-strong bg-white text-ink shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-ink hover:text-white hover:shadow-md active:translate-y-0 active:scale-95"
+            >
+              <ChevronRight className="h-4 w-4 transition-transform group-hover/arrow:translate-x-0.5" aria-hidden="true" />
+            </button>
+          </div>
         </div>
       )}
     </div>
