@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useMyRestrictions } from "@/src/features/lister-restrictions/hooks/useMyRestrictions";
 import { RequireAuth } from "@/src/session/RequireAuth";
 import { useSession } from "@/src/session/useSession";
+import { ShareProfileButton } from "@/src/listers/ShareProfileButton";
 import { assetUrl } from "@/src/market/format";
 import { Avatar, Badge, Button } from "@/src/ui";
 
@@ -49,6 +50,8 @@ function MeHub() {
           </div>
         </div>
       </div>
+
+      {user.accessType === "LISTER" && <div className="flex flex-wrap items-center gap-3"><ShareProfileButton id={user.id} name={name}/><Link href={`/listers/${user.id}`} className="text-sm font-semibold underline underline-offset-4">View public profile</Link></div>}
 
       {user.accessType === "LISTER" && <RestrictionNotice />}
 

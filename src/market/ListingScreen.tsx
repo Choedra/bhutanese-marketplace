@@ -216,7 +216,7 @@ function ListerCard({ listing, actions, footer }: { listing: ListingDetails; act
         <Avatar name={lister.name} src={assetUrl(lister.profileImageUrl)} className="h-14 w-14 text-base" />
         <div className="min-w-0">
           <p className="text-xs font-medium uppercase tracking-wide text-faint">Listed by</p>
-          <p className="truncate text-lg font-semibold tracking-tight">{lister.name}</p>
+          <Link href={`/listers/${lister.userId}`} className="block truncate text-lg font-semibold tracking-tight hover:underline">{lister.name}</Link>
         </div>
       </div>
 

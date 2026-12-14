@@ -3,6 +3,7 @@ export interface SignupRequest {
   lastName: string;
   email: string;
   phoneNumber: string;
+  state: string;
   password: string;
   accessType: "BUYER" | "LISTER";
   communityGuidelinesAccepted: boolean;

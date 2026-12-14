@@ -37,6 +37,7 @@ export function OverviewScreen() {
     >
       {overview.isError && <Alert tone="error">{overview.error.message}</Alert>}
 
+      <Link href="/admin/users" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">View users and state statistics <ArrowRight className="h-4 w-4"/></Link>
       <section aria-label="Key numbers" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi
           label="Members"

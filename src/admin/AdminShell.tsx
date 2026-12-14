@@ -13,6 +13,7 @@ import {
   Star,
   Sun,
   UserRoundMinus,
+  Users,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -28,7 +29,7 @@ import { useAdminTheme } from "./theme";
 type NavItem = { href: string; label: string; icon: LucideIcon; count?: keyof Overview };
 
 const NAV: Array<{ heading?: string; items: NavItem[] }> = [
-  { items: [{ href: "/admin", label: "Overview", icon: LayoutDashboard }, { href: "/admin/advertisements", label: "Advertisements", icon: Megaphone }] },
+  { items: [{ href: "/admin", label: "Overview", icon: LayoutDashboard }, {href:"/admin/users",label:"Users",icon:Users}, { href: "/admin/advertisements", label: "Advertisements", icon: Megaphone }] },
   {
     heading: "Moderation",
     items: [

@@ -13,15 +13,16 @@ import { accountDetailsSchema, toAustralianMobile } from "@/src/features/auth/sc
 import { useAuthStore } from "@/src/features/auth/store/authStore";
 import { useVouchRecoveryStore } from "@/src/features/auth/store/vouchRecoveryStore";
 import { Alert, Button, Field, PasswordField, Stepper, toast } from "@/src/ui";
+import { StateSelect } from "@/src/ui/StateSelect";
 import { VerifyStep } from "./VerifyStep";
 import { VouchStep } from "./VouchStep";
 
 type Role = "BUYER" | "LISTER";
 type Step = "role" | "details" | "verify" | "vouch" | "finish";
-type FieldName = "firstName" | "lastName" | "email" | "phoneNumber" | "password";
+type FieldName = "firstName" | "lastName" | "email" | "phoneNumber" | "password" | "state";
 type Details = Record<FieldName, string>;
 
-const EMPTY: Details = { firstName: "", lastName: "", email: "", phoneNumber: "", password: "" };
+const EMPTY: Details = { firstName: "", lastName: "", email: "", phoneNumber: "", password: "", state: "" };
 
 const STEP_LABELS: Record<Role, { step: Step; label: string }[]> = {
   BUYER: [
@@ -108,7 +109,7 @@ function RoleStep({ onPick }: { onPick: (role: Role) => void }) {
     <div className="space-y-6">
       <div className="space-y-1.5">
         <h1 className="text-3xl font-semibold tracking-tight">Join Bhutanese Marketplace</h1>
-        <p className="text-muted">How will you use it? You can only pick one for this account.</p>
+        <p className="text-muted">How will you use it? Choose one role per account. Buyer and Lister accounts may share a mobile number, using different email addresses.</p>
       </div>
       <div className="space-y-3">
         {options.map((option) => (
@@ -191,7 +192,7 @@ function DetailsStep({
         onSuccess: (response) => onDone(form, response.userId),
         onError: (error) => {
           if (error.code === "EMAIL_EXISTS") setErrors({ email: "An account already exists with this email." });
-          else if (error.code === "PHONE_EXISTS") setErrors({ phoneNumber: "An account already exists with this mobile number." });
+          else if (error.code === "PHONE_ACCESS_TYPE_EXISTS" || error.code === "PHONE_EXISTS") setErrors({ phoneNumber: error.message });
           else setServerError(error.message || "Could not create your account. Please try again.");
         },
       },
@@ -220,9 +221,10 @@ function DetailsStep({
         inputMode="tel"
         autoComplete="tel-national"
         placeholder="0412 345 678"
-        hint="An Australian mobile number."
+        hint="An Australian mobile number. You can use it for one Buyer account and one Lister account, each with a different email."
         {...bind("phoneNumber")}
       />
+      <StateSelect value={form.state} error={errors.state} onChange={state=>{setForm(f=>({...f,state}));setErrors(e=>({...e,state:undefined}));}}/>
       <PasswordField autoComplete="new-password" hint="At least 10 characters." {...bind("password")} />
       {serverError && <Alert tone="error">{serverError}</Alert>}
       <Button type="submit" size="lg" block loading={signup.isPending}>
