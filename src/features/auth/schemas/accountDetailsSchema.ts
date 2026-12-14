@@ -1,3 +1,4 @@
+import { LISTING_STATES } from "@/src/features/listing/constants/categories";
 import { z } from "zod";
 
 /**
@@ -38,6 +39,8 @@ export const accountDetailsSchema = z.object({
     .refine((value) => toAustralianMobile(value) !== null, {
       message: "Enter a valid Australian mobile number.",
     }),
+
+  state: z.string().refine(value => LISTING_STATES.some(state => state.code === value), {message: "Choose your Australian state or territory."}),
 
   password: z
     .string()

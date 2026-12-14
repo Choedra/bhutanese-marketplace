@@ -3,6 +3,7 @@ import { useAuthStore } from "@/src/features/auth/store/authStore";
 import type { LoginUser } from "@/src/features/auth/types/login";
 
 export interface Profile extends LoginUser {
+  state: string | null;
   bio: string | null;
   location: string | null;
   profileImageUrl: string | null;
@@ -28,7 +29,7 @@ export function syncProfile(profile: Profile) {
 }
 const json = (method: string, body: unknown): RequestInit => ({ method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 export const getProfile = () => request<Profile>("/profile").then(syncProfile);
-export const saveProfile = (body: Pick<Profile, "firstName" | "lastName" | "bio" | "location">) => request<Profile>("/profile", json("PATCH", body)).then(syncProfile);
+export const saveProfile = (body: Pick<Profile, "firstName" | "lastName" | "bio" | "location" | "state">) => request<Profile>("/profile", json("PATCH", body)).then(syncProfile);
 export const savePrivacy = (body: Pick<Profile, "showEmail" | "showPhoneNumber">) => request<Profile>("/privacy", json("PATCH", body)).then(syncProfile);
 export const uploadPhoto = (image: File) => {
   const form = new FormData();

@@ -1,6 +1,8 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ShareProfileButton } from "@/src/listers/ShareProfileButton";
+import { StateSelect } from "@/src/ui/StateSelect";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
@@ -14,6 +16,7 @@ import {
 } from "@/src/features/profile/api";
 import { assetUrl } from "@/src/market/format";
 import { RequireAuth } from "@/src/session/RequireAuth";
+import { useSession } from "@/src/session/useSession";
 import { Alert, Avatar, Button, Card, Field, Skeleton, toast } from "@/src/ui";
 
 export function ProfileScreen() {
@@ -25,7 +28,8 @@ export function ProfileScreen() {
 }
 
 function ProfileLoader() {
-  const profile = useQuery({ queryKey: ["profile"], queryFn: getProfile });
+  const {user}=useSession();
+  const profile = useQuery({ queryKey: ["profile", user?.id], queryFn: getProfile, enabled: !!user });
 
   return (
     <div className="mx-auto max-w-xl space-y-6">
@@ -41,7 +45,7 @@ function ProfileLoader() {
       ) : profile.isError || !profile.data ? (
         <Alert tone="error">{profile.error?.message ?? "Could not load your profile."}</Alert>
       ) : (
-        <ProfileForms profile={profile.data} />
+        <ProfileForms key={profile.data.id} profile={profile.data} />
       )}
     </div>
   );
@@ -55,13 +59,14 @@ function ProfileForms({ profile }: { profile: Profile }) {
   const [firstName, setFirstName] = useState(profile.firstName);
   const [lastName, setLastName] = useState(profile.lastName);
   const [bio, setBio] = useState(profile.bio ?? "");
+  const [state, setState] = useState(profile.state ?? "");
   const [location, setLocation] = useState(profile.location ?? "");
 
-  const update = (data: Profile) => queryClient.setQueryData(["profile"], data);
+  const update = (data: Profile) => queryClient.setQueryData(["profile", profile.id], data);
 
   const save = useMutation({
     mutationFn: () =>
-      saveProfile({ firstName: firstName.trim(), lastName: lastName.trim(), bio: bio.trim() || null, location: location.trim() || null }),
+      saveProfile({ firstName: firstName.trim(), lastName: lastName.trim(), bio: bio.trim() || null, location: location.trim() || null, state: state || null }),
     onSuccess: update,
   });
   const withToast = (message: string) => (data: Profile) => {
@@ -79,6 +84,7 @@ function ProfileForms({ profile }: { profile: Profile }) {
 
   return (
     <>
+      {profile.accessType === "LISTER" && <div className="flex flex-wrap items-center gap-3"><ShareProfileButton id={profile.id} name={name}/><Link href={`/listers/${profile.id}`} className="text-sm font-semibold underline underline-offset-4">View public profile</Link></div>}
       <Card className="flex items-center gap-4">
         <Avatar name={name} src={assetUrl(profile.profileImageUrl)} className="h-16 w-16 text-lg" />
         <div className="flex flex-wrap gap-2">
@@ -110,7 +116,8 @@ function ProfileForms({ profile }: { profile: Profile }) {
           <Field label="First name" value={firstName} onChange={(e) => setFirstName(e.target.value)} required />
           <Field label="Last name" value={lastName} onChange={(e) => setLastName(e.target.value)} required />
         </div>
-        <Field label="Location" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Suburb, state" />
+        <StateSelect value={state} onChange={setState}/>
+        <Field label="Location" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Suburb or service area" />
         <div className="space-y-1.5">
           <label htmlFor="bio" className="text-sm font-medium">
             About you
