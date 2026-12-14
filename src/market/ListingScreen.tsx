@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   CalendarDays,
   ChevronDown,
+  ChevronRight,
   Eye,
   Flag,
   ImageOff,
@@ -212,13 +213,25 @@ function ListerCard({ listing, actions, footer }: { listing: ListingDetails; act
 
   return (
     <Card className="space-y-4">
-      <div className="flex items-center gap-3">
+      {/* The whole row opens the lister's profile, and looks like it does. */}
+      <Link
+        href={`/listers/${lister.userId}`}
+        aria-label={`View ${lister.name}'s profile`}
+        className="group/lister -mx-2 -mt-2 flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-wash active:bg-wash focus-visible:outline-2 focus-visible:outline-offset-2"
+      >
         <Avatar name={lister.name} src={assetUrl(lister.profileImageUrl)} className="h-14 w-14 text-base" />
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <p className="text-xs font-medium uppercase tracking-wide text-faint">Listed by</p>
-          <Link href={`/listers/${lister.userId}`} className="block truncate text-lg font-semibold tracking-tight hover:underline">{lister.name}</Link>
+          <p className="truncate text-lg font-semibold tracking-tight">{lister.name}</p>
+          <p className="text-sm font-medium text-trust-ink group-hover/lister:underline group-hover/lister:underline-offset-4">
+            View profile
+          </p>
         </div>
-      </div>
+        <ChevronRight
+          className="h-5 w-5 shrink-0 text-faint transition-transform group-hover/lister:translate-x-0.5"
+          aria-hidden="true"
+        />
+      </Link>
 
       {vouches.length > 0 ? (
         <details className="group rounded-xl bg-trust-tint">
