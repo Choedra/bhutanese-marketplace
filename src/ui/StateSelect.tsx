@@ -40,7 +40,7 @@ export function StateSelect({
         </SelectContent>
       </Select>
       {error && (
-        <p id={id + "-error"} className="text-sm text-danger">
+        <p id={id + "-error"} role="alert" className="text-xs font-medium text-danger">
           {error}
         </p>
       )}

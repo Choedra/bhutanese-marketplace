@@ -2,11 +2,11 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { Mail, MapPin, ShieldCheck } from "lucide-react";
+import { Mail, MapPin, MessageCircle } from "lucide-react";
 import { getPublicLister } from "./api";
 import { useSession } from "@/src/session/useSession";
 import { ShareProfileButton } from "./ShareProfileButton";
-import { Alert, Avatar, Button, Card, EmptyState, Skeleton } from "@/src/ui";
+import { Alert, Avatar, Button, ButtonLink, Card, EmptyState, Skeleton, TrustBadge } from "@/src/ui";
 import { ListingCard, ListingGrid } from "@/src/market/ListingCard";
 import { assetUrl } from "@/src/market/format";
 import { LISTING_STATES } from "@/src/features/listing/constants/categories";
@@ -69,19 +69,17 @@ export function PublicListerScreen({ id }: { id: string }) {
             {p.bio}
           </p>
         )}
-        <div className="flex flex-wrap gap-4 text-sm text-muted">
-          <span className="flex items-center gap-1.5">
-            <ShieldCheck className="h-4 w-4" />
-            {p.activeVouches} active vouches
-          </span>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted">
+          <TrustBadge count={p.activeVouches} />
           <span>
             Member since{" "}
             {new Date(p.memberSince).toLocaleDateString("en-AU", {
-              month: "long",
+              month: "short",
               year: "numeric",
-            })}
+            })}{" "}
+            · {p.listings.totalElements}{" "}
+            {p.listings.totalElements === 1 ? "live listing" : "live listings"}
           </span>
-          <span>{p.listings.totalElements} live listings</span>
         </div>
         {!user && (
           <Link
@@ -92,25 +90,25 @@ export function PublicListerScreen({ id }: { id: string }) {
           </Link>
         )}
         {(p.email || p.phoneNumber) && (
-          <div className="flex flex-wrap gap-3 border-t border-line pt-4">
-            {p.email && (
-              <a
-                href={`mailto:${p.email}`}
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-4 text-sm font-semibold"
-              >
-                <Mail className="h-4 w-4" />
-                Email lister
-              </a>
-            )}
+          <div className="flex gap-3 border-t border-line pt-4">
             {p.phoneNumber && (
-              <a
+              <ButtonLink
+                variant="whatsapp"
                 href={`https://wa.me/${p.phoneNumber.replace(/\D/g, "")}?text=${encodeURIComponent(`Hello ${p.name}, I found your profile on Bhutanese Marketplace. I'd like to ask about your services.`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center rounded-xl bg-[#16a34a] px-4 text-sm font-semibold text-white"
+                className="min-w-0 flex-1 px-3 sm:flex-none sm:px-5"
               >
-                Contact on WhatsApp
-              </a>
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                <span className="sm:hidden">WhatsApp</span>
+                <span className="hidden sm:inline">Message on WhatsApp</span>
+              </ButtonLink>
+            )}
+            {p.email && (
+              <ButtonLink variant="secondary" href={`mailto:${p.email}`} className="min-w-0 flex-1 px-3 sm:flex-none sm:px-5">
+                <Mail className="h-4 w-4" aria-hidden="true" />
+                Email lister
+              </ButtonLink>
             )}
           </div>
         )}

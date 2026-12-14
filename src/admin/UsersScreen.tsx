@@ -10,11 +10,68 @@ import {
   type UserRow,
 } from "./usersApi";
 import { useSession } from "@/src/session/useSession";
-import { Alert, Avatar, Button, Card, Field, Sheet, Skeleton } from "@/src/ui";
+import {
+  Alert,
+  Avatar,
+  Badge,
+  Button,
+  Card,
+  Field,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Sheet,
+  Skeleton,
+} from "@/src/ui";
+import { StatusBadge } from "./Queue";
 import { LISTING_STATES } from "@/src/features/listing/constants/categories";
 import { assetUrl } from "@/src/market/format";
-const select =
-  "min-h-11 w-full rounded-xl border border-line bg-white px-3 text-sm";
+// Radix Select does not allow an empty value, so "all" stands for no filter.
+const ALL = "ALL";
+const STATUSES = ["PENDING_VERIFICATION", "ACTIVE", "LOCKED", "SUSPENDED", "DELETED"];
+const accountType = (type: string) => (type === "LISTER" ? "Lister" : "Buyer");
+const readable = (value: string) =>
+  value.charAt(0) + value.slice(1).replaceAll("_", " ").toLowerCase();
+const dateTime = (value: string) =>
+  new Date(value).toLocaleString("en-AU", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+
+function FilterSelect({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: Array<[value: string, label: string]>;
+}) {
+  return (
+    <label className="grid min-w-0 gap-1.5 text-sm font-medium">
+      {label}
+      <Select value={value || ALL} onValueChange={(v) => onChange(v === ALL ? "" : v)}>
+        <SelectTrigger aria-label={label}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {options.map(([v, text]) => (
+            <SelectItem key={v} value={v}>
+              {text}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </label>
+  );
+}
 function stateName(code: string | null) {
   return LISTING_STATES.find((s) => s.code === code)?.name || "Not provided";
 }
@@ -108,59 +165,32 @@ export function UsersScreen() {
           placeholder="Name, email or mobile"
           maxLength={200}
         />
-        <label className="grid min-w-0 gap-1.5 text-sm font-medium">
-          State
-          <select
-            className={select}
-            value={filters.state}
-            onChange={(e) =>
-              setFilters((f) => ({ ...f, state: e.target.value, page: 1 }))
-            }
-          >
-            <option value="">All states</option>
-            {LISTING_STATES.map((s) => (
-              <option key={s.code} value={s.code}>
-                {s.name}
-              </option>
-            ))}
-            <option value="UNKNOWN">Not provided</option>
-          </select>
-        </label>
-        <label className="grid min-w-0 gap-1.5 text-sm font-medium">
-          Account type
-          <select
-            className={select}
-            value={filters.accessType}
-            onChange={(e) =>
-              setFilters((f) => ({ ...f, accessType: e.target.value, page: 1 }))
-            }
-          >
-            <option value="">All types</option>
-            <option value="BUYER">Buyer</option>
-            <option value="LISTER">Lister</option>
-          </select>
-        </label>
-        <label className="grid min-w-0 gap-1.5 text-sm font-medium">
-          Status
-          <select
-            className={select}
-            value={filters.status}
-            onChange={(e) =>
-              setFilters((f) => ({ ...f, status: e.target.value, page: 1 }))
-            }
-          >
-            <option value="">All statuses</option>
-            {[
-              "PENDING_VERIFICATION",
-              "ACTIVE",
-              "LOCKED",
-              "SUSPENDED",
-              "DELETED",
-            ].map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-        </label>
+        <FilterSelect
+          label="State"
+          value={filters.state}
+          onChange={(state) => setFilters((f) => ({ ...f, state, page: 1 }))}
+          options={[
+            [ALL, "All states"],
+            ...LISTING_STATES.map((st): [string, string] => [st.code, st.name]),
+            ["UNKNOWN", "Not provided"],
+          ]}
+        />
+        <FilterSelect
+          label="Account type"
+          value={filters.accessType}
+          onChange={(accessType) => setFilters((f) => ({ ...f, accessType, page: 1 }))}
+          options={[
+            [ALL, "All types"],
+            ["BUYER", "Buyer"],
+            ["LISTER", "Lister"],
+          ]}
+        />
+        <FilterSelect
+          label="Status"
+          value={filters.status}
+          onChange={(status) => setFilters((f) => ({ ...f, status, page: 1 }))}
+          options={[[ALL, "All statuses"], ...STATUSES.map((st): [string, string] => [st, readable(st)])]}
+        />
         <div className="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-4">
           <Button type="submit">Search</Button>
           <Button
@@ -192,14 +222,7 @@ export function UsersScreen() {
             <table className="w-full text-left text-sm">
               <thead className="bg-wash text-xs text-muted">
                 <tr>
-                  {[
-                    "User",
-                    "Type / status",
-                    "State",
-                    "Email",
-                    "Mobile",
-                    "Action",
-                  ].map((h) => (
+                  {["User", "Type / status", "State", "Contact"].map((h) => (
                     <th key={h} className="whitespace-nowrap px-4 py-3">
                       {h}
                     </th>
@@ -215,45 +238,41 @@ export function UsersScreen() {
                           name={`${u.firstName} ${u.lastName}`}
                           src={assetUrl(u.profileImageUrl)}
                         />
-                        <span className="whitespace-nowrap font-medium">
+                        <button
+                          type="button"
+                          onClick={() => setSelected(u)}
+                          className="min-h-11 text-left font-medium underline-offset-4 hover:underline"
+                        >
                           {u.firstName} {u.lastName}
-                        </span>
+                          <span className="sr-only">, view details</span>
+                        </button>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-xs">
-                      <p>{u.accessType}</p>
-                      <p className="mt-1 text-muted">{u.status}</p>
-                    </td>
-                    <td className="px-4 py-3">{u.state || "Not provided"}</td>
                     <td className="px-4 py-3">
-                      <p>{u.email}</p>
-                      {!u.showEmail && (
-                        <p className="mt-1 text-xs text-muted">
-                          Hidden publicly
+                      <div className="flex flex-wrap gap-1.5 whitespace-nowrap">
+                        <Badge>{accountType(u.accessType)}</Badge>
+                        <StatusBadge status={u.status} />
+                      </div>
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3">{u.state || "Not provided"}</td>
+                    <td className="px-4 py-3">
+                      <p className="[overflow-wrap:anywhere]">{u.email}</p>
+                      <p className="mt-1 whitespace-nowrap text-muted">{u.phoneNumber}</p>
+                      {(!u.showEmail || !u.showPhoneNumber) && (
+                        <p className="mt-1 text-xs text-faint">
+                          {!u.showEmail && !u.showPhoneNumber
+                            ? "Email and mobile hidden publicly"
+                            : !u.showEmail
+                              ? "Email hidden publicly"
+                              : "Mobile hidden publicly"}
                         </p>
                       )}
-                    </td>
-                    <td className="px-4 py-3">
-                      <p className="whitespace-nowrap">{u.phoneNumber}</p>
-                      {!u.showPhoneNumber && (
-                        <p className="mt-1 text-xs text-muted">
-                          Hidden publicly
-                        </p>
-                      )}
-                    </td>
-                    <td className="px-4 py-3">
-                      <Button
-                        variant="secondary"
-                        onClick={() => setSelected(u)}
-                      >
-                        View details
-                      </Button>
                     </td>
                   </tr>
                 ))}
                 {users.data.users.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="p-8 text-center text-muted">
+                    <td colSpan={4} className="p-8 text-center text-muted">
                       No accounts match these filters.
                     </td>
                   </tr>
@@ -317,21 +336,21 @@ function UserDetails({ id, onClose }: { id: string; onClose: () => void }) {
               Email: a.email,
               Mobile: a.phoneNumber,
               State: stateName(a.state),
-              "Account type": a.accessType,
-              Status: a.status,
+              "Account type": accountType(a.accessType),
+              Status: readable(a.status),
               Roles: d.roles.join(", ") || "None",
               Bio: d.bio || "Not provided",
               Location: d.location || "Not provided",
-              Joined: new Date(a.createdAt).toLocaleString(),
-              Updated: new Date(d.updatedAt).toLocaleString(),
+              Joined: dateTime(a.createdAt),
+              Updated: dateTime(d.updatedAt),
               "Last login": d.lastLoginAt
-                ? new Date(d.lastLoginAt).toLocaleString()
+                ? dateTime(d.lastLoginAt)
                 : "Never",
               "Email verified": a.emailVerifiedAt
-                ? new Date(a.emailVerifiedAt).toLocaleString()
+                ? dateTime(a.emailVerifiedAt)
                 : "Not verified",
               "Phone verified": a.phoneVerifiedAt
-                ? new Date(a.phoneVerifiedAt).toLocaleString()
+                ? dateTime(a.phoneVerifiedAt)
                 : "Not verified",
               "Public email": a.showEmail ? "Visible" : "Hidden",
               "Public mobile": a.showPhoneNumber ? "Visible" : "Hidden",

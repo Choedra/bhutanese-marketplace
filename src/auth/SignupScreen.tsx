@@ -109,7 +109,7 @@ function RoleStep({ onPick }: { onPick: (role: Role) => void }) {
     <div className="space-y-6">
       <div className="space-y-1.5">
         <h1 className="text-3xl font-semibold tracking-tight">Join Bhutanese Marketplace</h1>
-        <p className="text-muted">How will you use it? Choose one role per account. Buyer and Lister accounts may share a mobile number, using different email addresses.</p>
+        <p className="text-muted">How will you use it? You can only pick one for this account.</p>
       </div>
       <div className="space-y-3">
         {options.map((option) => (
@@ -221,7 +221,7 @@ function DetailsStep({
         inputMode="tel"
         autoComplete="tel-national"
         placeholder="0412 345 678"
-        hint="An Australian mobile number. You can use it for one Buyer account and one Lister account, each with a different email."
+        hint="An Australian mobile number. You can use the same number for one listing account and one browsing account."
         {...bind("phoneNumber")}
       />
       <StateSelect value={form.state} error={errors.state} onChange={state=>{setForm(f=>({...f,state}));setErrors(e=>({...e,state:undefined}));}}/>
