@@ -26,7 +26,7 @@ import {
   Skeleton,
 } from "@/src/ui";
 import { StatusBadge } from "./Queue";
-import { LISTING_STATES } from "@/src/features/listing/constants/categories";
+import { ACCOUNT_STATES, accountStateName } from "@/src/features/listing/constants/categories";
 import { assetUrl } from "@/src/market/format";
 // Radix Select does not allow an empty value, so "all" stands for no filter.
 const ALL = "ALL";
@@ -73,7 +73,7 @@ function FilterSelect({
   );
 }
 function stateName(code: string | null) {
-  return LISTING_STATES.find((s) => s.code === code)?.name || "Not provided";
+  return accountStateName(code) || "Not provided";
 }
 export function UsersScreen() {
   const { user } = useSession();
@@ -120,7 +120,7 @@ export function UsersScreen() {
       </div>
       {stats.isError && <Alert tone="error">{stats.error.message}</Alert>}
       <Card className="space-y-4">
-        <h2 className="font-semibold">Accounts by state and territory</h2>
+        <h2 className="font-semibold">Accounts by state, territory and Outside Australia</h2>
         <p className="text-sm text-muted">
           A person with Buyer and Lister accounts counts as two accounts.
           Existing accounts without a saved state appear as Not provided.
@@ -171,7 +171,7 @@ export function UsersScreen() {
           onChange={(state) => setFilters((f) => ({ ...f, state, page: 1 }))}
           options={[
             [ALL, "All states"],
-            ...LISTING_STATES.map((st): [string, string] => [st.code, st.name]),
+            ...ACCOUNT_STATES.map((st): [string, string] => [st.code, st.name]),
             ["UNKNOWN", "Not provided"],
           ]}
         />
@@ -254,7 +254,7 @@ export function UsersScreen() {
                         <StatusBadge status={u.status} />
                       </div>
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3">{u.state || "Not provided"}</td>
+                    <td className="whitespace-nowrap px-4 py-3">{u.state === "OUTSIDE" ? "Outside Australia" : u.state || "Not provided"}</td>
                     <td className="px-4 py-3">
                       <p className="[overflow-wrap:anywhere]">{u.email}</p>
                       <p className="mt-1 whitespace-nowrap text-muted">{u.phoneNumber ?? "No mobile"}</p>
