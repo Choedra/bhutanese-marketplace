@@ -36,7 +36,8 @@ export const accountDetailsSchema = z.object({
   phoneNumber: z
     .string()
     .trim()
-    .refine((value) => toAustralianMobile(value) !== null, {
+    // Optional here; the sign-up screen requires it for Lister accounts only.
+    .refine((value) => value === "" || toAustralianMobile(value) !== null, {
       message: "Enter a valid Australian mobile number.",
     }),
 

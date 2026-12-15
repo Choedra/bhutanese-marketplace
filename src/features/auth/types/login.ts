@@ -8,7 +8,7 @@ export interface LoginUser {
   firstName: string;
   lastName: string;
   email: string;
-  phoneNumber: string;
+  phoneNumber: string | null;
   accessType: "BUYER" | "LISTER";
   roles: string[];
   profileImageUrl?: string | null;
