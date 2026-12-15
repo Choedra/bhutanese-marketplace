@@ -9,7 +9,7 @@ import { ShareProfileButton } from "./ShareProfileButton";
 import { Alert, Avatar, Button, ButtonLink, Card, EmptyState, Skeleton, TrustBadge } from "@/src/ui";
 import { ListingCard, ListingGrid } from "@/src/market/ListingCard";
 import { assetUrl } from "@/src/market/format";
-import { LISTING_STATES } from "@/src/features/listing/constants/categories";
+import { accountStateName } from "@/src/features/listing/constants/categories";
 export function PublicListerScreen({ id }: { id: string }) {
   const { user, ready } = useSession();
   const [page, setPage] = useState(1);
@@ -36,7 +36,7 @@ export function PublicListerScreen({ id }: { id: string }) {
       </Alert>
     );
   const p = profile.data;
-  const state = LISTING_STATES.find((s) => s.code === p.state)?.name;
+  const state = accountStateName(p.state) || undefined;
   return (
     <div className="space-y-8">
       <Card className="space-y-5">

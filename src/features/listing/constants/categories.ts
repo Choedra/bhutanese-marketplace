@@ -132,3 +132,17 @@ export function isListingState(
 export function stateName(code: string): string {
   return LISTING_STATES.find((s) => s.code === code)?.name ?? code;
 }
+
+/**
+ * States offered when a member signs up or edits their profile: "Outside Australia" first,
+ * then every Australian state. Listings keep using LISTING_STATES (Australian only).
+ */
+export const ACCOUNT_STATES = [
+  { code: "OUTSIDE", name: "Outside Australia" },
+  ...LISTING_STATES,
+] as const;
+
+/** "OUTSIDE" → "Outside Australia", "VIC" → "Victoria". Empty for unknown codes. */
+export function accountStateName(code: string | null | undefined): string {
+  return ACCOUNT_STATES.find((s) => s.code === code)?.name ?? "";
+}
