@@ -5,7 +5,7 @@ export interface UserRow {
   firstName: string;
   lastName: string;
   email: string;
-  phoneNumber: string;
+  phoneNumber: string | null;
   accessType: "BUYER" | "LISTER";
   status: string;
   state: string | null;

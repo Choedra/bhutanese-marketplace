@@ -2,7 +2,8 @@ export interface SignupRequest {
   firstName: string;
   lastName: string;
   email: string;
-  phoneNumber: string;
+  /** Optional for BUYER accounts, required for LISTER accounts. */
+  phoneNumber?: string;
   state: string;
   password: string;
   accessType: "BUYER" | "LISTER";

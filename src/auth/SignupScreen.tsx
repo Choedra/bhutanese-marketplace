@@ -170,12 +170,16 @@ function DetailsStep({
     event.preventDefault();
     setServerError("");
     const result = accountDetailsSchema.safeParse(form);
+    const next: Partial<Record<FieldName, string>> = {};
     if (!result.success) {
-      const next: Partial<Record<FieldName, string>> = {};
       for (const issue of result.error.issues) {
         const field = issue.path[0] as FieldName;
         next[field] ??= issue.message;
       }
+    }
+    // Mobile number is mandatory for listers and optional for buyers.
+    if (role === "LISTER" && !form.phoneNumber.trim()) next.phoneNumber = "Enter your Australian mobile number.";
+    if (Object.keys(next).length > 0) {
       setErrors(next);
       return;
     }
@@ -183,7 +187,7 @@ function DetailsStep({
     signup.mutate(
       {
         ...form,
-        phoneNumber: toAustralianMobile(form.phoneNumber) ?? form.phoneNumber,
+        phoneNumber: form.phoneNumber.trim() ? (toAustralianMobile(form.phoneNumber) ?? form.phoneNumber) : undefined,
         accessType: role,
         communityGuidelinesAccepted: true,
         ...(invitationToken ? { vouchInvitationToken: invitationToken } : {}),
@@ -216,12 +220,12 @@ function DetailsStep({
       </div>
       <Field label="Email" type="email" autoComplete="email" placeholder="you@example.com" {...bind("email")} />
       <Field
-        label="Mobile number"
+        label={role === "LISTER" ? "Mobile number" : "Mobile number (optional)"}
         type="tel"
         inputMode="tel"
         autoComplete="tel-national"
         placeholder="0412 345 678"
-        hint="An Australian mobile number. You can use the same number for one listing account and one browsing account."
+        hint={`${role === "LISTER" ? "Required" : "Optional"}. An Australian mobile number. You can use the same number for one listing account and one browsing account.`}
         {...bind("phoneNumber")}
       />
       <StateSelect value={form.state} error={errors.state} onChange={state=>{setForm(f=>({...f,state}));setErrors(e=>({...e,state:undefined}));}}/>

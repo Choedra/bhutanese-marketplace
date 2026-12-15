@@ -257,7 +257,7 @@ export function UsersScreen() {
                     <td className="whitespace-nowrap px-4 py-3">{u.state || "Not provided"}</td>
                     <td className="px-4 py-3">
                       <p className="[overflow-wrap:anywhere]">{u.email}</p>
-                      <p className="mt-1 whitespace-nowrap text-muted">{u.phoneNumber}</p>
+                      <p className="mt-1 whitespace-nowrap text-muted">{u.phoneNumber ?? "No mobile"}</p>
                       {(!u.showEmail || !u.showPhoneNumber) && (
                         <p className="mt-1 text-xs text-faint">
                           {!u.showEmail && !u.showPhoneNumber
