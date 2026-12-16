@@ -1,5 +1,7 @@
 "use client";
 
+import { formatPhoneNumberIntl } from "react-phone-number-input";
+
 import { useEffect, useState, type FormEvent } from "react";
 import { Loader2 } from "lucide-react";
 import { useEmailVerification } from "@/src/features/auth/hooks/useEmailVerification";
@@ -9,8 +11,29 @@ import { Alert, Button, OtpField } from "@/src/ui";
 const CODE_LENGTH = 4;
 const RESEND_SECONDS = 60;
 
-/** Step 3: enter the code emailed after sign-up. */
-export function VerifyStep({ userId, email, onVerified }: { userId: string; email: string; onVerified: () => void }) {
+/** "+61412345678" → "+61 412 345 678", so people recognise their own number. */
+function formatPhone(phone: string) {
+  const au = /^\+61(4\d{2})(\d{3})(\d{3})$/.exec(phone);
+  return au ? `+61 ${au[1]} ${au[2]} ${au[3]}` : formatPhoneNumberIntl(phone) || phone;
+}
+
+/**
+ * Enter a sign-up code: the one emailed (channel EMAIL) or the one sent on WhatsApp
+ * to the mobile number (channel PHONE).
+ */
+export function VerifyStep({
+  userId,
+  channel = "EMAIL",
+  destination,
+  onVerified,
+}: {
+  userId: string;
+  channel?: "EMAIL" | "PHONE";
+  /** The email address or mobile number the code went to. */
+  destination: string;
+  onVerified: () => void;
+}) {
+  const isPhone = channel === "PHONE";
   const verify = useEmailVerification();
   const resend = useResendOtp();
   const [code, setCode] = useState("");
@@ -25,12 +48,12 @@ export function VerifyStep({ userId, email, onVerified }: { userId: string; emai
   function submit(event: FormEvent) {
     event.preventDefault();
     if (code.length !== CODE_LENGTH || verify.isPending) return;
-    verify.mutate({ userId, channel: "EMAIL", otp: code }, { onSuccess: onVerified });
+    verify.mutate({ userId, channel, otp: code }, { onSuccess: onVerified });
   }
 
   function sendAgain() {
     resend.mutate(
-      { userId, channel: "EMAIL" },
+      { userId, channel },
       {
         onSuccess: () => {
           setSecondsLeft(RESEND_SECONDS);
@@ -44,9 +67,18 @@ export function VerifyStep({ userId, email, onVerified }: { userId: string; emai
   return (
     <form onSubmit={submit} className="space-y-5">
       <div className="space-y-1.5">
-        <h1 className="text-3xl font-semibold tracking-tight">Check your email</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">{isPhone ? "Check WhatsApp" : "Check your email"}</h1>
         <p className="text-muted">
-          We sent a {CODE_LENGTH}-digit code to <span className="font-medium text-ink">{email}</span>.
+          {isPhone ? (
+            <>
+              We sent a {CODE_LENGTH}-digit code on WhatsApp to{" "}
+              <span className="whitespace-nowrap font-medium text-ink">{formatPhone(destination)}</span>.
+            </>
+          ) : (
+            <>
+              We sent a {CODE_LENGTH}-digit code to <span className="font-medium text-ink">{destination}</span>.
+            </>
+          )}
         </p>
       </div>
       <OtpField length={CODE_LENGTH} value={code} onChange={setCode} />
@@ -54,7 +86,7 @@ export function VerifyStep({ userId, email, onVerified }: { userId: string; emai
       {resend.error && <Alert tone="error">{resend.error.message}</Alert>}
       {resend.isSuccess && secondsLeft > 0 && <Alert tone="success">A new code is on its way.</Alert>}
       <Button type="submit" size="lg" block disabled={code.length !== CODE_LENGTH} loading={verify.isPending}>
-        {verify.isPending ? "Checking" : "Verify email"}
+        {verify.isPending ? "Checking" : isPhone ? "Verify mobile number" : "Verify email"}
       </Button>
       <p className="text-center text-sm text-muted">
         Did not get it?{" "}

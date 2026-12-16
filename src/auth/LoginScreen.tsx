@@ -11,6 +11,8 @@ import { safeNext, useSession } from "@/src/session/useSession";
 import { Alert, Button, Field, PasswordField, toast } from "@/src/ui";
 import { VerifyStep } from "./VerifyStep";
 
+type Unverified = { userId: string; channel: "EMAIL" | "PHONE"; destination: string };
+
 export function LoginScreen() {
   const router = useRouter();
   const params = useSearchParams();
@@ -25,8 +27,8 @@ export function LoginScreen() {
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [serverError, setServerError] = useState("");
-  // Set when the password was right but the email was never verified.
-  const [unverified, setUnverified] = useState<{ userId: string; email: string } | null>(null);
+  // Set when the password was right but the email address or mobile number was never verified.
+  const [unverified, setUnverified] = useState<Unverified | null>(null);
   const [sendingCode, setSendingCode] = useState(false);
 
   // Already signed in: nothing to do here.
@@ -74,11 +76,20 @@ export function LoginScreen() {
         onError: (error) => {
           const userId = error.details?.userId;
           if (error.code === "EMAIL_NOT_VERIFIED" && (typeof userId === "string" || typeof userId === "number")) {
-            const account = {
+            startVerification({
               userId: String(userId),
-              email: typeof error.details?.email === "string" ? error.details.email : email.trim().toLowerCase(),
-            };
-            startVerification(account);
+              channel: "EMAIL",
+              destination: typeof error.details?.email === "string" ? error.details.email : email.trim().toLowerCase(),
+            });
+            return;
+          }
+          // Email is done but the mobile number still needs its WhatsApp code.
+          if (
+            error.code === "PHONE_NOT_VERIFIED" &&
+            (typeof userId === "string" || typeof userId === "number") &&
+            typeof error.details?.phone === "string"
+          ) {
+            startVerification({ userId: String(userId), channel: "PHONE", destination: error.details.phone });
             return;
           }
           setServerError(error.message || "Unable to sign in. Please try again.");
@@ -90,10 +101,10 @@ export function LoginScreen() {
   // Send a fresh code, then show the code step. If sending fails (for example,
   // a code was sent moments ago), show the step anyway: the earlier code still works
   // and "Send a new code" is there after the countdown.
-  async function startVerification(account: { userId: string; email: string }) {
+  async function startVerification(account: Unverified) {
     setSendingCode(true);
     try {
-      await resendOtp({ userId: account.userId, channel: "EMAIL" });
+      await resendOtp({ userId: account.userId, channel: account.channel });
     } catch {
       // Ignored on purpose, see above.
     } finally {
@@ -105,10 +116,16 @@ export function LoginScreen() {
   if (unverified) {
     return (
       <div className="space-y-6">
-        <Alert tone="info">Your email address is not verified yet. Enter the code we emailed you to finish signing in.</Alert>
+        <Alert tone="info">
+          {unverified.channel === "PHONE"
+            ? "Your mobile number is not verified yet. Enter the code we sent on WhatsApp to finish signing in."
+            : "Your email address is not verified yet. Enter the code we emailed you to finish signing in."}
+        </Alert>
         <VerifyStep
+          key={unverified.channel}
           userId={unverified.userId}
-          email={unverified.email}
+          channel={unverified.channel}
+          destination={unverified.destination}
           onVerified={() => {
             setUnverified(null);
             signIn();

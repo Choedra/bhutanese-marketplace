@@ -5,6 +5,7 @@ import { ShieldCheck, Store } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { isValidPhoneNumber } from "react-phone-number-input";
 import { GUIDELINES } from "@/src/features/auth/constants/onboarding";
 import { termsHref } from "@/src/legal/terms";
 import { useLogin } from "@/src/features/auth/hooks/useLogin";
@@ -13,12 +14,13 @@ import { accountDetailsSchema, toAustralianMobile } from "@/src/features/auth/sc
 import { useAuthStore } from "@/src/features/auth/store/authStore";
 import { useVouchRecoveryStore } from "@/src/features/auth/store/vouchRecoveryStore";
 import { Alert, Button, Field, PasswordField, Stepper, toast } from "@/src/ui";
+import { PhoneField } from "@/src/ui/PhoneField";
 import { StateSelect } from "@/src/ui/StateSelect";
 import { VerifyStep } from "./VerifyStep";
 import { VouchStep } from "./VouchStep";
 
 type Role = "BUYER" | "LISTER";
-type Step = "role" | "details" | "verify" | "vouch" | "finish";
+type Step = "role" | "details" | "verify" | "verifyPhone" | "vouch" | "finish";
 type FieldName = "firstName" | "lastName" | "email" | "phoneNumber" | "password" | "state";
 type Details = Record<FieldName, string>;
 
@@ -48,6 +50,8 @@ export function SignupScreen() {
   const [step, setStep] = useState<Step>(initialRole ? "details" : "role");
   const [userId, setUserId] = useState<string | null>(null);
   const [details, setDetails] = useState<Details>(EMPTY);
+  // Set when the backend wants the mobile number confirmed with a WhatsApp code.
+  const [phoneToVerify, setPhoneToVerify] = useState<string | null>(null);
 
   if (!role || step === "role") {
     return (
@@ -60,7 +64,11 @@ export function SignupScreen() {
     );
   }
 
-  const steps = STEP_LABELS[role];
+  const afterVerify: Step = role === "LISTER" ? "vouch" : "finish";
+  // Add the "Verify mobile" step only for accounts that need it.
+  const steps = phoneToVerify
+    ? STEP_LABELS[role].flatMap((s) => (s.step === "verify" ? [s, { step: "verifyPhone" as Step, label: "Verify mobile" }] : [s]))
+    : STEP_LABELS[role];
   const index = Math.max(0, steps.findIndex((s) => s.step === step));
 
   return (
@@ -72,9 +80,10 @@ export function SignupScreen() {
           role={role}
           invitationToken={invitationToken}
           initial={details}
-          onDone={(values, id) => {
+          onDone={(values, id, phone) => {
             setDetails(values);
             setUserId(id);
+            setPhoneToVerify(phone);
             setStep("verify");
           }}
           onChangeRole={() => setStep("role")}
@@ -83,8 +92,17 @@ export function SignupScreen() {
       {step === "verify" && userId && (
         <VerifyStep
           userId={userId}
-          email={details.email}
-          onVerified={() => setStep(role === "LISTER" ? "vouch" : "finish")}
+          destination={details.email}
+          onVerified={() => setStep(phoneToVerify ? "verifyPhone" : afterVerify)}
+        />
+      )}
+      {step === "verifyPhone" && userId && phoneToVerify && (
+        <VerifyStep
+          key="phone"
+          userId={userId}
+          channel="PHONE"
+          destination={phoneToVerify}
+          onVerified={() => setStep(afterVerify)}
         />
       )}
       {step === "vouch" && userId && <VouchStep userId={userId} onDone={() => setStep("finish")} />}
@@ -149,7 +167,8 @@ function DetailsStep({
   role: Role;
   invitationToken?: string;
   initial: Details;
-  onDone: (values: Details, userId: string) => void;
+  /** phone: the number to confirm on WhatsApp, or null when no WhatsApp code is needed. */
+  onDone: (values: Details, userId: string, phone: string | null) => void;
   onChangeRole: () => void;
 }) {
   const signup = useSignup();
@@ -177,23 +196,31 @@ function DetailsStep({
         next[field] ??= issue.message;
       }
     }
-    // Mobile number is mandatory for listers and optional for buyers.
+    // Mobile number is mandatory for listers (Australian only) and optional for buyers (any country).
     if (role === "LISTER" && !form.phoneNumber.trim()) next.phoneNumber = "Enter your Australian mobile number.";
+    if (role === "BUYER") {
+      delete next.phoneNumber;
+      const phone = form.phoneNumber.trim();
+      if (phone && (!isValidPhoneNumber(phone) || (phone.startsWith("+61") && !toAustralianMobile(phone)))) {
+        next.phoneNumber = phone.startsWith("+61") ? "Enter a valid Australian mobile number." : "Enter a valid mobile number for the country you chose.";
+      }
+    }
     if (Object.keys(next).length > 0) {
       setErrors(next);
       return;
     }
     setErrors({});
+    const phoneNumber = form.phoneNumber.trim() ? (toAustralianMobile(form.phoneNumber) ?? form.phoneNumber) : undefined;
     signup.mutate(
       {
         ...form,
-        phoneNumber: form.phoneNumber.trim() ? (toAustralianMobile(form.phoneNumber) ?? form.phoneNumber) : undefined,
+        phoneNumber,
         accessType: role,
         communityGuidelinesAccepted: true,
         ...(invitationToken ? { vouchInvitationToken: invitationToken } : {}),
       },
       {
-        onSuccess: (response) => onDone(form, response.userId),
+        onSuccess: (response) => onDone(form, response.userId, response.phoneOtpRequired && phoneNumber ? phoneNumber : null),
         onError: (error) => {
           if (error.code === "EMAIL_EXISTS") setErrors({ email: "An account already exists with this email." });
           else if (error.code === "PHONE_ACCESS_TYPE_EXISTS" || error.code === "PHONE_EXISTS") setErrors({ phoneNumber: error.message });
@@ -219,15 +246,29 @@ function DetailsStep({
         <Field label="Last name" autoComplete="family-name" {...bind("lastName")} />
       </div>
       <Field label="Email" type="email" autoComplete="email" placeholder="you@example.com" {...bind("email")} />
-      <Field
-        label={role === "LISTER" ? "Mobile number" : "Mobile number (optional)"}
-        type="tel"
-        inputMode="tel"
-        autoComplete="tel-national"
-        placeholder="0412 345 678"
-        hint={`${role === "LISTER" ? "Required" : "Optional"}. An Australian mobile number. You can use the same number for one listing account and one browsing account.`}
-        {...bind("phoneNumber")}
-      />
+      {role === "LISTER" ? (
+        <Field
+          label="Mobile number"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel-national"
+          placeholder="0412 345 678"
+          hint="Required. An Australian mobile number. You can use the same number for one listing account and one browsing account."
+          {...bind("phoneNumber")}
+        />
+      ) : (
+        <PhoneField
+          label="Mobile number (optional)"
+          // The field holds +E.164; carry over a number typed on the lister form (0412 345 678).
+          value={form.phoneNumber.startsWith("+") ? form.phoneNumber : (toAustralianMobile(form.phoneNumber) ?? "")}
+          onChange={(phoneNumber) => {
+            setForm((f) => ({ ...f, phoneNumber }));
+            setErrors((e) => ({ ...e, phoneNumber: undefined }));
+          }}
+          error={errors.phoneNumber}
+          hint="Optional. Choose your country, then enter your mobile number. We send a code on WhatsApp to check it."
+        />
+      )}
       <StateSelect value={form.state} error={errors.state} onChange={state=>{setForm(f=>({...f,state}));setErrors(e=>({...e,state:undefined}));}}/>
       <PasswordField autoComplete="new-password" hint="At least 10 characters." {...bind("password")} />
       {serverError && <Alert tone="error">{serverError}</Alert>}

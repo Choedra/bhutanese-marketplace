@@ -1,6 +1,6 @@
 export interface ResendOtpPayload {
   userId: string;
-  channel: "EMAIL";
+  channel: "EMAIL" | "PHONE";
 }
 
 export interface ResendOtpResponse {
