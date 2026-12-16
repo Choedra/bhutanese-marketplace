@@ -8,6 +8,7 @@ import { useState, type FormEvent } from "react";
 import { isValidPhoneNumber } from "react-phone-number-input";
 import { GUIDELINES } from "@/src/features/auth/constants/onboarding";
 import { termsHref } from "@/src/legal/terms";
+import { resendOtp } from "@/src/features/auth/api/resendOtp";
 import { useLogin } from "@/src/features/auth/hooks/useLogin";
 import { useSignup } from "@/src/features/auth/hooks/useSignUp";
 import { accountDetailsSchema, toAustralianMobile } from "@/src/features/auth/schemas/accountDetailsSchema";
@@ -52,6 +53,7 @@ export function SignupScreen() {
   const [details, setDetails] = useState<Details>(EMPTY);
   // Set when the backend wants the mobile number confirmed with a WhatsApp code.
   const [phoneToVerify, setPhoneToVerify] = useState<string | null>(null);
+  const [sendingWhatsApp, setSendingWhatsApp] = useState(false);
 
   if (!role || step === "role") {
     return (
@@ -89,12 +91,31 @@ export function SignupScreen() {
           onChangeRole={() => setStep("role")}
         />
       )}
-      {step === "verify" && userId && (
+      {step === "verify" && userId && !sendingWhatsApp && (
         <VerifyStep
           userId={userId}
           destination={details.email}
-          onVerified={() => setStep(phoneToVerify ? "verifyPhone" : afterVerify)}
+          onVerified={async () => {
+            if (!phoneToVerify) return setStep(afterVerify);
+            // The WhatsApp code is sent only now, so it is fresh when the person reaches it.
+            // If sending fails (e.g. one was sent moments ago), show the step anyway:
+            // "Send a new code" is there after the countdown.
+            setSendingWhatsApp(true);
+            try {
+              await resendOtp({ userId, channel: "PHONE" });
+            } catch {
+              // Ignored on purpose, see above.
+            } finally {
+              setSendingWhatsApp(false);
+              setStep("verifyPhone");
+            }
+          }}
         />
+      )}
+      {sendingWhatsApp && (
+        <p role="status" className="py-10 text-center text-muted">
+          Email confirmed. Sending a code to your WhatsApp…
+        </p>
       )}
       {step === "verifyPhone" && userId && phoneToVerify && (
         <VerifyStep
